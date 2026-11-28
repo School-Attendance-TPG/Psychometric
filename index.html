@@ -4647,19 +4647,25 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
     onAuthStateChanged(this.auth, async (user) => {
         if (user) {
             // Fetch full user profile from Firestore (source of truth for assignedClass)
-            let role = 'admin';
+            let role = null; // SECURITY: never assume admin. Parent (MyKid) accounts have no users/ doc.
             let assignedClass = null;
             let userName = user.displayName || user.email || 'User';
             try {
                 const uDoc = await window.fb.getDoc(window.fb.doc(this.db, 'users', user.uid));
                 if (uDoc.exists()) {
                     const uData = uDoc.data();
-                    role = uData.role || 'admin';
+                    role = uData.role || null;
                     assignedClass = uData.assignedClass || null;
                     userName = uData.name || user.displayName || user.email || 'User';
                 }
             } catch (e) {
                 console.warn('Auth listener: failed to fetch user doc');
+            }
+
+            // Not staff (e.g. a parent signed in with MyKid + PIN) → no admin/teacher session at all
+            if (role !== 'admin' && role !== 'teacher') {
+                this.currentUser = null;
+                return;
             }
 
             this.currentUser = {
