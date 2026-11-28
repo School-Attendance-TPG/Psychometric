@@ -7755,12 +7755,7 @@ refreshResultsView() {
             const scoreCol = v => rgb(v < th.moderate ? '#b91c1c' : v < th.mild ? '#c2410c' : v < th.normal ? '#a16207' : '#15803d');
             const sevKey = k => (SEV[k] ? k : 'normal');
 
-            const logo = await new Promise(res => {
-                const im = new Image();
-                im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); res(c.toDataURL('image/png')); } catch (e) { res(null); } };
-                im.onerror = () => res(null);
-                im.src = 'icon-192.png';
-            });
+            const logo = await this._cleanPdfLogo();
 
             let y = 0;
             const bigHeader = () => {
@@ -7798,14 +7793,25 @@ refreshResultsView() {
 
             // ── Page 1: header, filters, summary cards ──
             bigHeader();
-            const info = (meta.type === 'student' && meta.student)
-                ? T('f_student') + ': ' + meta.student.name + '     MyKid: ' + (meta.student.icNumber || '-')
-                : T('filters') + ': ' + this._reportFilterText(meta);
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
-            const il = doc.splitTextToSize(fix(info), CW - 8);
-            const ih = il.length * 4 + 4;
+            const segs = (meta.type === 'student' && meta.student)
+                ? [{ t: fix(T('f_student')) + ': ', b: 1 }, { t: fix(meta.student.name) }, { t: '      ' }, { t: 'MyKid: ', b: 1 }, { t: fix(meta.student.icNumber || '-') }]
+                : [{ t: fix(T('filters')) + ': ', b: 1 }, { t: fix(this._reportFilterText(meta)) }];
+            doc.setFontSize(8.5);
+            let lx = M + 4, ly = y + 5, nLines = 1;
+            const placed = [];
+            segs.forEach(sg => {
+                doc.setFont('helvetica', sg.b ? 'bold' : 'normal');
+                sg.t.split(/(\s+)/).forEach(tok => {
+                    if (!tok) return;
+                    const w = doc.getTextWidth(tok);
+                    if (lx + w > PW - M - 4 && tok.trim()) { lx = M + 4; ly += 4; nLines++; }
+                    if (lx === M + 4 && !tok.trim()) return;
+                    placed.push([tok, lx, ly, sg.b]); lx += w;
+                });
+            });
+            const ih = nLines * 4 + 4;
             doc.setFillColor(241, 245, 249); doc.roundedRect(M, y, CW, ih, 2, 2, 'F');
-            doc.setTextColor(51, 65, 85); doc.text(il, M + 4, y + 5);
+            placed.forEach(p => { doc.setFont('helvetica', p[3] ? 'bold' : 'normal'); doc.setTextColor(...(p[3] ? INK : [51, 65, 85])); doc.text(p[0], p[1], p[2]); });
             y += ih + 5;
 
             const cw4 = (CW - 9) / 4;
@@ -7813,8 +7819,8 @@ refreshResultsView() {
             cards.forEach((c, i) => {
                 const x = M + i * (cw4 + 3);
                 doc.setFillColor(...SOFT); doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.roundedRect(x, y, cw4, 17, 2, 2, 'FD');
-                doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(...c[2]); doc.text(c[1], x + cw4 / 2, y + 8, { align: 'center' });
-                doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...GREY); doc.text(fix(c[0]), x + cw4 / 2, y + 13.5, { align: 'center' });
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(...c[2]); doc.setDrawColor(...c[2]); doc.setLineWidth(0.3); doc.text(c[1], x + cw4 / 2, y + 9, { align: 'center', renderingMode: 'fillThenStroke' }); doc.setLineWidth(0.25);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...GREY); doc.text(fix(c[0]), x + cw4 / 2, y + 14.2, { align: 'center' });
             });
             y += 24;
 
@@ -7872,12 +7878,10 @@ refreshResultsView() {
                 const cw2 = (CW - 16) / 2;
                 rows.forEach(({ a }, idx) => {
                     const items = this._assessDomainItems(a);
-                    const note = fix(this._noteFor(a), true);
-                    doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
-                    let nl = note ? doc.splitTextToSize(T('notes_h') + ': ' + note, CW - 8) : [];
-                    if (nl.length > 45) nl = nl.slice(0, 45);
+                    const noteRaw = String(this._noteFor(a) || '').trim();
+                    const noteImg = noteRaw ? this._noteImage(T('notes_h') + ':', noteRaw, CW - 8) : null;
                     const rowsN = Math.ceil(items.length / 2);
-                    const h = 12 + rowsN * 8 + (nl.length ? nl.length * 3.8 + 5 : 0) + 3;
+                    const h = 12 + rowsN * 8 + (noteImg ? noteImg.h + 4 : 0) + 3;
                     ensure(h);
                     const sv = SEV[sevKey(a.severity)];
                     doc.setFillColor(...SOFT); doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.roundedRect(M, y, CW, h, 2.5, 2.5, 'FD');
@@ -7896,9 +7900,9 @@ refreshResultsView() {
                     doc.setFillColor(...rgb(sv.cssBg)); doc.roundedRect(px, y + 2.8, pw, 5, 2.5, 2.5, 'F');
                     doc.setTextColor(...rgb(sv.css)); doc.text(lbl, px + pw / 2, y + 6.3, { align: 'center' });
                     const sc = (Number(a.overallScore) || 0).toFixed(1);
-                    doc.setFontSize(12); doc.setTextColor(...scoreCol(Number(a.overallScore)));
+                    doc.setFontSize(13); const scc = scoreCol(Number(a.overallScore)); doc.setTextColor(...scc); doc.setDrawColor(...scc); doc.setLineWidth(0.2);
                     const scW = doc.getTextWidth(sc);
-                    doc.text(sc, px - 3, y + 7, { align: 'right' });
+                    doc.text(sc, px - 3, y + 7, { align: 'right', renderingMode: 'fillThenStroke' }); doc.setLineWidth(0.25);
                     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...GREY);
                     doc.text(fix(T('overall')) + ':', px - 3 - scW - 1.5, y + 7, { align: 'right' });
                     // domain bars (2 columns)
@@ -7906,16 +7910,15 @@ refreshResultsView() {
                         bar(M + 4 + (i % 2) * (cw2 + 8), y + 14 + Math.floor(i / 2) * 8, cw2, it.name, it.val + ' / ' + it.max, it.val / it.max * 100, TEAL);
                     });
                     // notes
-                    if (nl.length) {
+                    if (noteImg) {
                         const yn = y + 11 + rowsN * 8;
                         doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.2);
                         if (doc.setLineDashPattern) doc.setLineDashPattern([1, 1], 0);
                         doc.line(M + 4, yn, PW - M - 4, yn);
                         if (doc.setLineDashPattern) doc.setLineDashPattern([], 0);
-                        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(51, 65, 85);
-                        doc.text(nl, M + 4, yn + 4.5);
+                        doc.addImage(noteImg.url, 'PNG', M + 4, yn + 2.5, noteImg.w, noteImg.h);
                     }
-                    y += h + 4;
+                    y += h + 6;
                 });
             }
 
@@ -7945,14 +7948,15 @@ refreshResultsView() {
             const fmtD = d => { const x = new Date(String(d).slice(0, 10) + 'T00:00:00'); return isNaN(x) ? esc(d) : x.toLocaleDateString('en-GB'); };
             const th = this.settings.thresholds;
             const scoreCol = v => v < th.moderate ? '#b91c1c' : v < th.mild ? '#c2410c' : v < th.normal ? '#a16207' : '#15803d';
-            const card = (label, val, color) => '<div style="flex:1; padding:12px; border:1px solid #e2e8f0; border-radius:10px; text-align:center; background:#f8fafc;"><div style="font-size:22px; font-weight:800; color:' + color + ';">' + val + '</div><div style="font-size:11px; color:#64748b; margin-top:2px;">' + label + '</div></div>';
+            const card = (label, val, color) => '<div style="flex:1; padding:12px; border:1px solid #e2e8f0; border-radius:10px; text-align:center; background:#f8fafc;"><div style="font-size:23px; font-weight:900; color:' + color + '; text-shadow:0.5px 0 0 ' + color + ', 0 0.4px 0 ' + color + ';">' + val + '</div><div style="font-size:11px; color:#64748b; margin-top:2px;">' + label + '</div></div>';
             const bar = (label, text, pct, color) => '<div style="margin-bottom:9px;"><div style="display:flex; justify-content:space-between; font-size:11px; color:#334155; margin-bottom:3px;"><span>' + label + '</span><strong>' + text + '</strong></div><div style="height:7px; background:#e2e8f0; border-radius:5px; overflow:hidden;"><div style="height:100%; width:' + Math.max(0, Math.min(100, pct)) + '%; background:' + color + ';"></div></div></div>';
             const sevBars = ['severe', 'moderate', 'mild', 'normal'].map(k => bar(esc(this._sevLabel(k)), st.sev[k] + ' (' + Math.round(st.sev[k] / st.total * 100) + '%)', st.sev[k] / st.total * 100, SEV[k].css)).join('');
             const domHtml = st.sets.map(g => '<div style="font-weight:700; font-size:13px; margin-bottom:9px; color:#0d9488;">' + R('dom_avg') + (st.sets.length > 1 ? ' — ' + esc(this._rt('set_' + g.set)) + ' (' + g.count + ')' : '') + '</div>' + g.items.map(it => bar(esc(it.name), it.avg.toFixed(1) + ' / ' + it.max, it.avg / it.max * 100, '#0d9488')).join('')).join('<div style="height:10px;"></div>');
 
+            const logoSrc = (await this._cleanPdfLogo()) || 'icon-192.png';
             const headerHtml = (small) =>
                 '<div style="display:flex; align-items:center; gap:12px; border-bottom:3px solid #0d9488; padding-bottom:' + (small ? '8' : '12') + 'px; margin-bottom:' + (small ? '12' : '14') + 'px;">' +
-                  '<img src="icon-192.png" alt="" style="width:' + (small ? '34' : '48') + 'px; height:' + (small ? '34' : '48') + 'px; object-fit:contain;">' +
+                  '<img src="' + logoSrc + '" alt="" style="width:' + (small ? '34' : '48') + 'px; height:' + (small ? '34' : '48') + 'px; object-fit:contain;">' +
                   '<div style="flex:1;"><div style="font-size:' + (small ? '15' : '19') + 'px; font-weight:700;">' + R('title') + '</div>' + (small ? '' : '<div style="font-size:11px; color:#64748b;">' + R('school') + '</div>') + '</div>' +
                   '<div style="text-align:right; font-size:10px; color:#64748b;">' + R('generated') + '<br><strong style="color:#0f172a;">' + new Date().toLocaleString('en-GB') + '</strong></div>' +
                 '</div>';
@@ -7970,7 +7974,7 @@ refreshResultsView() {
                 '</div>');
             const pdfBlock = (r, n) => {
                 const a = r.a, sv = SEV[a.severity] || SEV.normal, items = this._assessDomainItems(a), note = this._noteFor(a);
-                return '<div style="border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; margin-bottom:12px; background:#f8fafc;">' +
+                return '<div style="border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; margin-bottom:18px; background:#f8fafc;">' +
                     '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><div style="font-size:12.5px;"><strong>' + esc(this._rt('assess_n', { n })) + '</strong> <span style="color:#64748b;">• ' + fmtD(a.date) + (a.status === 'resolved' ? ' • ' + R('resolved') : '') + '</span></div>' +
                     '<div style="font-size:11px;"><span style="color:#64748b;">' + R('overall') + ':</span> <strong style="font-size:15px; color:' + scoreCol(Number(a.overallScore)) + ';">' + (Number(a.overallScore) || 0).toFixed(1) + '</strong> <span style="padding:2px 9px; border-radius:20px; font-size:10px; font-weight:600; background:' + sv.cssBg + '; color:' + sv.css + ';">' + esc(this._sevLabel(SEV[a.severity] ? a.severity : 'normal')) + '</span></div></div>' +
                     '<div style="display:flex; flex-wrap:wrap; gap:0 24px;">' + items.map(it => '<div style="width:calc(50% - 12px);">' + bar(esc(it.name), it.val + ' / ' + it.max, it.val / it.max * 100, '#0d9488') + '</div>').join('') + '</div>' +
@@ -8103,6 +8107,58 @@ refreshResultsView() {
             } finally {
                 host.remove();
             }
+        },
+        _cleanPdfLogo() {
+            // white background + tiny crop → removes the faint edge lines around the logo
+            return new Promise(res => {
+                const im = new Image();
+                im.onload = () => { try {
+                    const S = 512, w = im.naturalWidth, h = im.naturalHeight, ins = Math.round(Math.min(w, h) * 0.03);
+                    const c = document.createElement('canvas'); c.width = S; c.height = S;
+                    const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S);
+                    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+                    g.drawImage(im, ins, ins, w - 2 * ins, h - 2 * ins, 0, 0, S, S);
+                    res(c.toDataURL('image/png'));
+                } catch (e) { res(null); } };
+                im.onerror = () => res(null);
+                im.src = 'icon-192.png';
+            });
+        },
+        _noteImage(label, text, widthMm) {
+            // Draws the counselor note with the browser's own fonts, so emojis show up in the PDF
+            const PX = 10, fpx = 2.9 * PX, lh = 3.9 * PX, W = Math.round(widthMm * PX);
+            const FF = 'Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+            const fN = fpx + 'px ' + FF, fB = 'bold ' + fpx + 'px ' + FF;
+            const c = document.createElement('canvas'); const g = c.getContext('2d');
+            const lines = []; let cur = [], cx = 0;
+            const push = () => { lines.push(cur); cur = []; cx = 0; };
+            const put = (tok, bold) => {
+                g.font = bold ? fB : fN;
+                const w = g.measureText(tok).width;
+                if (w > W && tok.length > 1) { Array.from(tok).forEach(ch => put(ch, bold)); return; }
+                if (cx + w > W && cx > 0 && tok.trim()) push();
+                if (cx === 0 && !tok.trim()) return;
+                cur.push({ t: tok, b: bold, x: cx }); cx += w;
+            };
+            put(label, true); put(' ', false);
+            String(text).replace(/\r/g, '').split('\n').forEach((para, i) => {
+                if (i > 0) push();
+                para.split(/(\s+)/).forEach(tok => { if (tok) put(tok.trim() ? tok : ' ', false); });
+            });
+            if (cur.length) push();
+            if (lines.length > 45) {
+                lines.length = 45;
+                const ln = lines[44], lt = ln[ln.length - 1];
+                g.font = lt.b ? fB : fN;
+                ln.push({ t: '...', b: false, x: lt.x + g.measureText(lt.t).width });
+            }
+            c.width = W; c.height = Math.max(1, Math.round(lines.length * lh));
+            lines.forEach((ln, i) => ln.forEach(tk => {
+                g.font = tk.b ? fB : fN;
+                g.fillStyle = tk.b ? '#0f172a' : '#334155';
+                g.fillText(tk.t, tk.x, i * lh + lh * 0.5 + fpx * 0.35);
+            }));
+            return { url: c.toDataURL('image/png'), w: widthMm, h: c.height / PX };
         },
         _loadScriptOnce(src) {
             this._scriptCache = this._scriptCache || {};
