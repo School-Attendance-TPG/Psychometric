@@ -2400,7 +2400,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
             <div class="nav-brand-icon" style="background:transparent; box-shadow:none; padding:0; overflow:hidden;"><img src="icon-192.png" alt="MANASU Lab" style="width:100%; height:100%; object-fit:contain; border-radius:10px;"></div>
             <div class="nav-brand-text">
                 <h1>MANASU Lab</h1>
-                <span>Psychometric Wellness</span>
+                <span data-i18n="brand_sub">Psychometric Wellness</span>
             </div>
         </div>
         <button class="mobile-menu-toggle" id="mobileMenuToggle" onclick="app.toggleMobileMenu()" aria-label="Menu">
@@ -2467,7 +2467,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                         <img src="icon-192.png" alt="MANASU Lab Logo">
                         <div class="logo-text">
                             <div class="logo-title">MANASU Lab</div>
-                            <div class="logo-sub">Psychometric Wellness</div>
+                            <div class="logo-sub" data-i18n="brand_sub">Psychometric Wellness</div>
                         </div>
                     </div>
                     <div class="hero-logo-divider"></div>
@@ -7711,7 +7711,222 @@ refreshResultsView() {
             pg.appendChild(body); pg.appendChild(ft);
             return { pg, body, isCont: !!isCont };
         },
+        // ═══ REPORT PDF (vector text) — real selectable text, perfect letter spacing, auto page breaks ═══
         async downloadReportPDF() {
+            const rep = this._lastReport;
+            if (!rep) { this.showToast(this._rt('toast_first'), 'error'); return; }
+            // Tamil needs an embedded font (standard PDF fonts are Latin only) → keep the image-based exporter for Tamil
+            if (this.currentLang === 'ta') return this._downloadReportPDFCanvas();
+            this.showToast(this._rt('toast_pdf_prep'), 'info');
+            let ok = false;
+            try {
+                if (!(window.jspdf && window.jspdf.jsPDF)) await this._loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+                if (typeof new window.jspdf.jsPDF().autoTable !== 'function') await this._loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js');
+                ok = typeof new window.jspdf.jsPDF().autoTable === 'function';
+            } catch (e) { ok = false; }
+            if (!ok) return this._downloadReportPDFCanvas();
+            try { await this._buildVectorReportPDF(rep); }
+            catch (e) { console.error('PDF failed', e); this.showToast(this._rt('toast_pdf_fail'), 'error'); }
+        },
+
+        async _buildVectorReportPDF(rep) {
+            const { rows, meta, st } = rep;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+            const PW = 210, PH = 297, M = 14, CW = PW - 2 * M, BOTTOM = PH - 18;
+            const SEV = this._sevMap(), th = this.settings.thresholds;
+            const T = (k, v) => this._rt(k, v);
+            const TEAL = [13, 148, 136], INK = [15, 23, 42], GREY = [100, 116, 139], LINE = [226, 232, 240], SOFT = [248, 250, 252];
+            const rgb = h => { h = String(h).replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; };
+            // Standard PDF fonts only know Latin-1 → map typographic characters so nothing turns into garbage
+            const fix = (v, keepNL) => {
+                let s = String(v == null ? '' : v).replace(/[\u2014\u2013\u2192]/g, '-').replace(/\u2022/g, '|').replace(/\u2026/g, '...')
+                    .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2265/g, '>=');
+                s = keepNL ? s.replace(/\r/g, '').replace(/[ \t]+/g, ' ') : s.replace(/\s+/g, ' ');
+                return s.replace(/[^\n\u0020-\u007E\u00A0-\u00FF]/g, '?').trim();
+            };
+            const fmtD = d => { const x = new Date(String(d).slice(0, 10) + 'T00:00:00'); return isNaN(x) ? fix(d) : x.toLocaleDateString('en-GB'); };
+            const scoreCol = v => rgb(v < th.moderate ? '#b91c1c' : v < th.mild ? '#c2410c' : v < th.normal ? '#a16207' : '#15803d');
+            const sevKey = k => (SEV[k] ? k : 'normal');
+
+            const logo = await new Promise(res => {
+                const im = new Image();
+                im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); res(c.toDataURL('image/png')); } catch (e) { res(null); } };
+                im.onerror = () => res(null);
+                im.src = 'icon-192.png';
+            });
+
+            let y = 0;
+            const bigHeader = () => {
+                if (logo) { try { doc.addImage(logo, 'PNG', M, 11, 14, 14); } catch (e) { } }
+                const tx = logo ? M + 17 : M;
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(...INK);
+                doc.text(fix(T('title')), tx, 17.5);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...GREY);
+                doc.text(fix(T('school')), tx, 23);
+                doc.setFontSize(7.5); doc.text(fix(T('generated')), PW - M, 14.5, { align: 'right' });
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...INK);
+                doc.text(new Date().toLocaleString('en-GB'), PW - M, 19.5, { align: 'right' });
+                doc.setDrawColor(...TEAL); doc.setLineWidth(0.8); doc.line(M, 28, PW - M, 28);
+                y = 35;
+            };
+            const smallHeader = () => {
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...INK);
+                doc.text(fix(T('title')), M, M + 3);
+                doc.setDrawColor(...TEAL); doc.setLineWidth(0.5); doc.line(M, M + 6, PW - M, M + 6);
+                y = M + 12;
+            };
+            const ensure = h => { if (y + h > BOTTOM) { doc.addPage(); smallHeader(); } };
+            const h2 = (t, x, yy) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...TEAL); doc.text(fix(t), x, yy); };
+            const bar = (x, yy, w, label, text, pct, col) => {
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(51, 65, 85);
+                const maxW = w - 20;
+                let lb = fix(label);
+                if (doc.getTextWidth(lb) > maxW) { while (lb.length > 3 && doc.getTextWidth(lb + '...') > maxW) lb = lb.slice(0, -1); lb = lb.trim() + '...'; }
+                doc.text(lb, x, yy);
+                doc.setFont('helvetica', 'bold'); doc.text(fix(text), x + w, yy, { align: 'right' });
+                doc.setFillColor(...LINE); doc.roundedRect(x, yy + 1.4, w, 1.8, 0.9, 0.9, 'F');
+                const fw = Math.max(0, Math.min(100, pct)) / 100 * w;
+                if (fw > 0.4) { doc.setFillColor(...col); doc.roundedRect(x, yy + 1.4, fw, 1.8, 0.9, 0.9, 'F'); }
+            };
+
+            // ── Page 1: header, filters, summary cards ──
+            bigHeader();
+            const info = (meta.type === 'student' && meta.student)
+                ? T('f_student') + ': ' + meta.student.name + '     MyKid: ' + (meta.student.icNumber || '-')
+                : T('filters') + ': ' + this._reportFilterText(meta);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+            const il = doc.splitTextToSize(fix(info), CW - 8);
+            const ih = il.length * 4 + 4;
+            doc.setFillColor(241, 245, 249); doc.roundedRect(M, y, CW, ih, 2, 2, 'F');
+            doc.setTextColor(51, 65, 85); doc.text(il, M + 4, y + 5);
+            y += ih + 5;
+
+            const cw4 = (CW - 9) / 4;
+            const cards = [[T('c_assess'), String(st.total), [37, 99, 235]], [T('c_students'), String(st.students), TEAL], [T('c_avg'), st.avg.toFixed(1), scoreCol(st.avg)], [T('c_flagged'), String(st.flagged), [185, 28, 28]]];
+            cards.forEach((c, i) => {
+                const x = M + i * (cw4 + 3);
+                doc.setFillColor(...SOFT); doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.roundedRect(x, y, cw4, 17, 2, 2, 'FD');
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(...c[2]); doc.text(c[1], x + cw4 / 2, y + 8, { align: 'center' });
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...GREY); doc.text(fix(c[0]), x + cw4 / 2, y + 13.5, { align: 'center' });
+            });
+            y += 24;
+
+            if (meta.type !== 'student') {
+                // ── Severity distribution + domain averages ──
+                const colW = (CW - 10) / 2, x2 = M + colW + 10;
+                const rightH = st.sets.reduce((t, g) => t + 7 + g.items.length * 8 + 3, 0);
+                ensure(Math.max(7 + 4 * 8, rightH));
+                const y0 = y;
+                h2(T('sev_dist'), M, y0);
+                let ly = y0 + 7;
+                ['severe', 'moderate', 'mild', 'normal'].forEach(k => {
+                    bar(M, ly, colW, this._sevLabel(k), st.sev[k] + ' (' + Math.round(st.sev[k] / st.total * 100) + '%)', st.sev[k] / st.total * 100, rgb(SEV[k].css));
+                    ly += 8;
+                });
+                let ry = y0;
+                st.sets.forEach(g => {
+                    h2(T('dom_avg') + (st.sets.length > 1 ? ' - ' + T('set_' + g.set) + ' (' + g.count + ')' : ''), x2, ry);
+                    ry += 7;
+                    g.items.forEach(it => { bar(x2, ry, colW, it.name, it.avg.toFixed(1) + ' / ' + it.max, it.avg / it.max * 100, TEAL); ry += 8; });
+                    ry += 3;
+                });
+                y = Math.max(ly, ry) + 4;
+
+                // ── Records table (auto page breaks, header repeats) ──
+                ensure(30);
+                h2(T('records'), M, y); y += 3;
+                const startPage = doc.internal.getNumberOfPages();
+                doc.autoTable({
+                    startY: y,
+                    head: [[T('th_date'), T('th_student'), T('th_class'), T('th_score'), T('th_sev'), T('th_status')].map(v => fix(v))],
+                    body: rows.map(({ a, s }) => [
+                        fmtD(a.date), fix(s ? s.name : T('unknown')), fix(s ? s.class : ''),
+                        (Number(a.overallScore) || 0).toFixed(1), fix(this._sevLabel(sevKey(a.severity))),
+                        fix(a.status === 'resolved' ? T('resolved') : T('active'))
+                    ]),
+                    theme: 'grid',
+                    styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.8, textColor: INK, lineColor: LINE, lineWidth: 0.15, overflow: 'linebreak' },
+                    headStyles: { fillColor: TEAL, textColor: [255, 255, 255], fontStyle: 'bold' },
+                    alternateRowStyles: { fillColor: SOFT },
+                    columnStyles: { 0: { cellWidth: 24 }, 2: { cellWidth: 20 }, 3: { cellWidth: 16, halign: 'center' }, 4: { cellWidth: 34 }, 5: { cellWidth: 24 } },
+                    margin: { left: M, right: M, top: M + 12, bottom: 20 },
+                    didParseCell: d => {
+                        if (d.section !== 'body') return;
+                        const a = rows[d.row.index].a;
+                        if (d.column.index === 3) { d.cell.styles.textColor = scoreCol(Number(a.overallScore)); d.cell.styles.fontStyle = 'bold'; }
+                        if (d.column.index === 4) { const sv = SEV[sevKey(a.severity)]; d.cell.styles.textColor = rgb(sv.css); d.cell.styles.fillColor = rgb(sv.cssBg); d.cell.styles.fontStyle = 'bold'; }
+                    },
+                    didDrawPage: d => { if (d.pageNumber > startPage) smallHeader(); }
+                });
+            } else {
+                // ── By-student: every assessment as its own block (never split across pages) ──
+                ensure(24);
+                h2(T('assess_h'), M, y); y += 5;
+                const cw2 = (CW - 16) / 2;
+                rows.forEach(({ a }, idx) => {
+                    const items = this._assessDomainItems(a);
+                    const note = fix(this._noteFor(a), true);
+                    doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+                    let nl = note ? doc.splitTextToSize(T('notes_h') + ': ' + note, CW - 8) : [];
+                    if (nl.length > 45) nl = nl.slice(0, 45);
+                    const rowsN = Math.ceil(items.length / 2);
+                    const h = 12 + rowsN * 8 + (nl.length ? nl.length * 3.8 + 5 : 0) + 3;
+                    ensure(h);
+                    const sv = SEV[sevKey(a.severity)];
+                    doc.setFillColor(...SOFT); doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.roundedRect(M, y, CW, h, 2.5, 2.5, 'FD');
+                    // heading (left)
+                    const hd = fix(T('assess_n', { n: rows.length - idx }));
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...INK);
+                    doc.text(hd, M + 4, y + 6.5);
+                    const hw = doc.getTextWidth(hd);
+                    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...GREY);
+                    doc.text('|  ' + fmtD(a.date) + (a.status === 'resolved' ? '  |  ' + fix(T('resolved')) : ''), M + 4 + hw + 2, y + 6.5);
+                    // severity pill + score (right)
+                    const lbl = fix(this._sevLabel(sevKey(a.severity)));
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5);
+                    const pw = doc.getTextWidth(lbl) + 6;
+                    const px = PW - M - 4 - pw;
+                    doc.setFillColor(...rgb(sv.cssBg)); doc.roundedRect(px, y + 2.8, pw, 5, 2.5, 2.5, 'F');
+                    doc.setTextColor(...rgb(sv.css)); doc.text(lbl, px + pw / 2, y + 6.3, { align: 'center' });
+                    const sc = (Number(a.overallScore) || 0).toFixed(1);
+                    doc.setFontSize(12); doc.setTextColor(...scoreCol(Number(a.overallScore)));
+                    const scW = doc.getTextWidth(sc);
+                    doc.text(sc, px - 3, y + 7, { align: 'right' });
+                    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...GREY);
+                    doc.text(fix(T('overall')) + ':', px - 3 - scW - 1.5, y + 7, { align: 'right' });
+                    // domain bars (2 columns)
+                    items.forEach((it, i) => {
+                        bar(M + 4 + (i % 2) * (cw2 + 8), y + 14 + Math.floor(i / 2) * 8, cw2, it.name, it.val + ' / ' + it.max, it.val / it.max * 100, TEAL);
+                    });
+                    // notes
+                    if (nl.length) {
+                        const yn = y + 11 + rowsN * 8;
+                        doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.2);
+                        if (doc.setLineDashPattern) doc.setLineDashPattern([1, 1], 0);
+                        doc.line(M + 4, yn, PW - M - 4, yn);
+                        if (doc.setLineDashPattern) doc.setLineDashPattern([], 0);
+                        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(51, 65, 85);
+                        doc.text(nl, M + 4, yn + 4.5);
+                    }
+                    y += h + 4;
+                });
+            }
+
+            // ── Footer on every page ──
+            const total = doc.getNumberOfPages();
+            for (let i = 1; i <= total; i++) {
+                doc.setPage(i);
+                doc.setDrawColor(...LINE); doc.setLineWidth(0.25); doc.line(M, PH - 12, PW - M, PH - 12);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(148, 163, 184);
+                doc.text(fix(T('confidential')), M, PH - 8);
+                doc.text(fix(T('page', { n: i, m: total })), PW - M, PH - 8, { align: 'right' });
+            }
+            doc.save('MANASU_Lab_Report_' + new Date().toISOString().split('T')[0] + '.pdf');
+            this.showToast(T('toast_pdf_done', { n: total }), 'success');
+        },
+
+        async _downloadReportPDFCanvas() {
             const rep = this._lastReport;
             if (!rep) { this.showToast(this._rt('toast_first'), 'error'); return; }
             if (typeof html2canvas === 'undefined' || (typeof html2pdf === 'undefined' && !(window.jspdf || window.jsPDF))) { this.showToast(this._rt('toast_pdf_notool'), 'error'); return; }
@@ -10365,6 +10580,9 @@ refreshResultsView() {
     };
 
 
+    Object.assign(app.i18n.en, {"brand_sub": "Psychometric Wellness"});
+    Object.assign(app.i18n.ms, {"brand_sub": "Kesejahteraan Psikometrik"});
+    Object.assign(app.i18n.ta, {"brand_sub": "உளவியல் நலன்"});
     Object.assign(app.i18n.en, {"sm_content_lang": "Content language", "sm_lang_hint": "Fill <strong>English</strong>, <strong>Malay</strong> or <strong>both</strong>. If both are filled, parents see the language that matches their EN / MS toggle. If only one is filled, it is shown for every language.", "sm_date_label": "Mission Date *", "sm_date_hint": "You can change this date — it will be shown to students as the mission date.", "sm_links_label": "Resource Links (YouTube, Facebook, Instagram, TikTok, Google Drive, Dropbox, OneDrive, website...)", "sm_add_link": "Add another link", "sm_links_hint": "Social media links (YouTube, Facebook, Drive...) appear as logo cards. Normal website links appear separately as clickable links. Uploaded files below are downloaded one by one.", "sm_audience": "Who can see this mission?", "sm_everyone": "Everyone", "sm_classes": "Specific classes", "sm_students": "Specific students", "sm_search_ph": "Search student name or MyKid number...", "sm_exclusive": "Show <strong>only</strong> targeted missions to these students/classes <span style=\"color:var(--text-muted);\">(hide the common \"Everyone\" missions for them)</span>", "sm_from": "Visible from (optional)", "sm_until": "Visible until (optional)", "sm_file_hint": "PDF, DOC, PPT, ZIP, JPG, PNG &bull; Max 10MB", "sm_file_zone": "Choose a file or drag &amp; drop", "bin_title": "Recycle Bin", "bin_sub": "Deleted students, assessments and STEM missions stay here for 30 days. Click <strong>Restore</strong> to undo.", "bin_empty": "Empty Bin", "counselor_title": "Guidance &amp; Counseling Teacher, SJKT TPG"});
     Object.assign(app.i18n.ms, {"sm_content_lang": "Bahasa kandungan", "sm_lang_hint": "Isi dalam <strong>Bahasa Inggeris</strong>, <strong>Bahasa Melayu</strong> atau <strong>kedua-duanya</strong>. Jika kedua-duanya diisi, ibu bapa akan melihat bahasa yang sepadan dengan togol EN / MS mereka. Jika satu sahaja diisi, ia dipaparkan untuk semua bahasa.", "sm_date_label": "Tarikh Misi *", "sm_date_hint": "Anda boleh menukar tarikh ini — ia akan dipaparkan kepada murid sebagai tarikh misi.", "sm_links_label": "Pautan Sumber (YouTube, Facebook, Instagram, TikTok, Google Drive, Dropbox, OneDrive, laman web...)", "sm_add_link": "Tambah pautan lain", "sm_links_hint": "Pautan media sosial (YouTube, Facebook, Drive...) dipaparkan sebagai kad logo. Pautan laman web biasa dipaparkan berasingan sebagai pautan yang boleh diklik. Fail yang dimuat naik di bawah dimuat turun satu demi satu.", "sm_audience": "Siapa boleh melihat misi ini?", "sm_everyone": "Semua", "sm_classes": "Kelas tertentu", "sm_students": "Murid tertentu", "sm_search_ph": "Cari nama murid atau nombor MyKid...", "sm_exclusive": "Papar <strong>hanya</strong> misi khas kepada murid/kelas ini <span style=\"color:var(--text-muted);\">(sembunyikan misi umum \"Semua\" untuk mereka)</span>", "sm_from": "Dipaparkan dari (pilihan)", "sm_until": "Dipaparkan hingga (pilihan)", "sm_file_hint": "PDF, DOC, PPT, ZIP, JPG, PNG &bull; Maks 10MB", "sm_file_zone": "Pilih fail atau seret &amp; lepas", "bin_title": "Tong Kitar Semula", "bin_sub": "Murid, penilaian dan misi STEM yang dipadam disimpan di sini selama 30 hari. Klik <strong>Pulihkan</strong> untuk membatalkan.", "bin_empty": "Kosongkan Tong", "counselor_title": "Guru Bimbingan &amp; Kaunseling, SJKT TPG"});
     Object.assign(app.i18n.ta, {"sm_content_lang": "Content language", "sm_lang_hint": "Fill <strong>English</strong>, <strong>Malay</strong> or <strong>both</strong>. If both are filled, parents see the language that matches their EN / MS toggle. If only one is filled, it is shown for every language.", "sm_date_label": "Mission Date *", "sm_date_hint": "You can change this date — it will be shown to students as the mission date.", "sm_links_label": "Resource Links (YouTube, Facebook, Instagram, TikTok, Google Drive, Dropbox, OneDrive, website...)", "sm_add_link": "Add another link", "sm_links_hint": "Social media links (YouTube, Facebook, Drive...) appear as logo cards. Normal website links appear separately as clickable links. Uploaded files below are downloaded one by one.", "sm_audience": "Who can see this mission?", "sm_everyone": "Everyone", "sm_classes": "Specific classes", "sm_students": "Specific students", "sm_search_ph": "Search student name or MyKid number...", "sm_exclusive": "Show <strong>only</strong> targeted missions to these students/classes <span style=\"color:var(--text-muted);\">(hide the common \"Everyone\" missions for them)</span>", "sm_from": "Visible from (optional)", "sm_until": "Visible until (optional)", "sm_file_hint": "PDF, DOC, PPT, ZIP, JPG, PNG &bull; Max 10MB", "sm_file_zone": "Choose a file or drag &amp; drop", "bin_title": "Recycle Bin", "bin_sub": "Deleted students, assessments and STEM missions stay here for 30 days. Click <strong>Restore</strong> to undo.", "bin_empty": "Empty Bin", "counselor_title": "வழிகாட்டுதல் &amp; ஆலோசனை ஆசிரியர், SJKT TPG"});
