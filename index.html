@@ -9894,7 +9894,8 @@ refreshResultsView() {
         const role = this.currentUser ? this.currentUser.role : null;
         if (role !== 'admin' && role !== 'teacher') return;
         // ✅ Slow sequential loop REMOVED — fast cached loader use pannu
-        try { await this.VaultEnsureAssessments(true); } catch (e) {
+        let added = 0;
+        try { added = await this.VaultEnsureAssessments(true); } catch (e) {
             console.warn('[SYNC] vault load failed:', e && e.code ? e.code : e);
         }
         // ✅ Auto-heal: top-level mirror → students/{id}/assessments (parent read path)
@@ -9918,25 +9919,21 @@ refreshResultsView() {
     const normId = (v) => (v || '').toString().replace(/[-\s]/g, '').toUpperCase();
     app._nid = normId; // Teacher panel: dash/case-safe studentId matching
 
-    // ── FAST vault loader: cached + parallel + class-scoped ──
+    // ── FAST vault loader: cached + parallel + class-scoped (uid resolved via studentData profiles) ──
     app.VaultEnsureAssessments = async function(force = false) {
         if (!this.firebaseReady || !this.db) return 0;
         const role = this.currentUser ? this.currentUser.role : null;
         if (role !== 'admin' && role !== 'teacher') return 0;
 
-        // 120-second cache — same class-ku marupadiyum fetch vendaam
         const cacheKey = (role === 'teacher' && this.currentTeacherClass) ? this.currentTeacherClass : 'all';
         const cacheFresh = (Date.now() - (this.__vaultCacheTime || 0)) < 45000;
         if (!force && this.__vaultCacheKey === cacheKey && cacheFresh) return 0;
 
-        // Teacher: students list MUST be loaded first. Otherwise the class-scoped fetch silently turns into a
-        // "read everything" request (not allowed for teachers), returns nothing — and that empty result used to be cached.
         if (role === 'teacher' && this.currentTeacherClass && this.students.length === 0) {
             try { await (this._syncPromise || this.syncFromFirebase()); } catch (e) { }
             if (this.students.length === 0) { try { await this.loadStudentsFromFirebase(); } catch (e) { } }
         }
 
-        // Concurrent calls — share only when it is the SAME class; a different class waits its turn
         if (this.__vaultLoading) {
             if (this.__vaultLoadingKey === cacheKey) return this.__vaultLoading;
             try { await this.__vaultLoading; } catch (e) { }
@@ -9946,75 +9943,84 @@ refreshResultsView() {
         this.__vaultLoading = (async () => {
             let added = 0, hadErr = false;
             try {
-                const { collection, getDocs } = window.fb;
+                const { collection, getDocs, query, where } = window.fb;
+                const existing = new Set(this.assessments.map(a => a.id));
 
-                // Class-scoped: teacher + class selected → antha class students mattum
+                const addOne = (d, ownerId) => {
+                    if (existing.has(d.id)) return;
+                    const ad = { ...d.data(), id: d.id };
+                    if (ownerId) {
+                        ad.studentId = ownerId;
+                    } else if (ad.studentId) {
+                        const real = this.students.find(st => normId(st.id) === normId(ad.studentId));
+                        ad.studentId = real ? real.id : normId(ad.studentId);
+                    }
+                    try { Object.defineProperty(ad, '_vaultLoaded', { value: true, enumerable: false }); } catch (e) { }
+                    this.assessments.push(ad);
+                    existing.add(d.id); added++;
+                };
+
                 let targets = null;
                 if (role === 'teacher' && this.currentTeacherClass && this.students.length > 0) {
                     const cls = this.currentTeacherClass.trim();
-                    targets = this.students
-                        .filter(s => s.class && s.class.trim() === cls)
-                        .map(s => s.id);
+                    targets = this.students.filter(s => s.class && s.class.trim() === cls);
                 }
 
-                let snaps = [];
                 if (targets && targets.length > 0) {
-                    // ✅ PARALLEL vault reads
-                    snaps = await Promise.all(targets.map(uid =>
-                        getDocs(collection(this.db, 'studentData', uid, 'assessments')).catch(() => { hadErr = true; return null; })
+                    if (force || !this.__uidMap || (Date.now() - (this.__uidMapTime || 0)) > 300000) {
+                        const map = {};
+                        try {
+                            const profs = await getDocs(collection(this.db, 'studentData'));
+                            profs.forEach(p => {
+                                const ic = normId(p.data().icNumber);
+                                if (ic) map[ic] = p.id;
+                            });
+                            this.__uidMap = map; this.__uidMapTime = Date.now();
+                        } catch (e) {
+                            hadErr = true;
+                            console.warn('[VAULT] studentData profiles read failed:', e && e.code);
+                            this.__uidMap = this.__uidMap || {};
+                        }
+                    }
+                    const uidMap = this.__uidMap || {};
+
+                    const vaultSnaps = await Promise.all(targets.map(s => {
+                        const uid = uidMap[normId(s.icNumber)] || uidMap[normId(s.id)];
+                        if (!uid) return Promise.resolve(null);
+                        return getDocs(collection(this.db, 'studentData', uid, 'assessments'))
+                            .catch(e => { hadErr = true; console.warn('[VAULT] read failed', s.icNumber, e && e.code); return null; });
+                    }));
+                    vaultSnaps.forEach((snap, i) => { if (snap) snap.forEach(d => addOne(d, targets[i].id)); });
+
+                    const idSet = new Set();
+                    targets.forEach(s => {
+                        const ic = normId(s.icNumber);
+                        const dashed = ic.replace(/(\d{6})(\d{2})(\d{4})/, '$1-$2-$3');
+                        [s.id, normId(s.id), ic, s.icNumber, dashed].forEach(v => { if (v) idSet.add(v); });
+                    });
+                    const ids = [...idSet];
+                    const chunks = [];
+                    for (let i = 0; i < ids.length; i += 10) chunks.push(ids.slice(i, i + 10));
+                    const topSnaps = await Promise.all(chunks.map(ch =>
+                        getDocs(query(collection(this.db, 'assessments'), where('studentId', 'in', ch)))
+                            .catch(e => { hadErr = true; console.warn('[VAULT] top-level read failed:', e && e.code); return null; })
                     ));
-                    // ✅ FALLBACK: vault-la illatha students-ku parent path-la irundhu eduthuko
-                    // (pudhusa save panna assessments vault-ku write aagala — parent path-la dhaan irukkum)
-                    const missing = [];
-                    snaps.forEach((snap, i) => { if (!snap || snap.empty) missing.push(i); });
-                    if (missing.length > 0) {
-                        const fbSnaps = await Promise.all(missing.map(i =>
-                            getDocs(collection(this.db, 'students', targets[i], 'assessments')).catch(() => null)
-                        ));
-                        fbSnaps.forEach((snap, j) => { if (snap) snaps[missing[j]] = snap; });
-                    }
-                    // ✅ FALLBACK 2: top-level 'assessments' collection (studentId field) —
-                    // parent portal already reads this path, teacher panel was skipping it
-                    const stillMissing = [];
-                    snaps.forEach((snap, i) => { if (!snap || snap.empty) stillMissing.push(targets[i]); });
-                    if (stillMissing.length > 0) {
-                        const { query, where } = window.fb;
-                        const ids = [...new Set(stillMissing.flatMap(id => [id, normId(id)]))];
-                        const chunks = [];
-                        for (let i = 0; i < ids.length; i += 10) chunks.push(ids.slice(i, i + 10));
-                        const topSnaps = await Promise.all(chunks.map(ch =>
-                            getDocs(query(collection(this.db, 'assessments'), where('studentId', 'in', ch)))
-                                .catch(e => { hadErr = true; console.warn('[VAULT] top-level assessments read failed:', e && e.code); return null; })
-                        ));
-                        snaps.push(...topSnaps.filter(Boolean));
-                    }
+                    topSnaps.forEach(snap => { if (snap) snap.forEach(d => addOne(d, null)); });
+
                 } else if (targets === null) {
-                    // Fallback: students array innum load aagala — all profiles (parallel)
                     const profs = await getDocs(collection(this.db, 'studentData'));
-                    snaps = await Promise.all(profs.docs.map(p =>
+                    const snaps = await Promise.all(profs.docs.map(p =>
                         getDocs(collection(this.db, 'studentData', p.id, 'assessments')).catch(() => null)
                     ));
-                }
-                const existing = new Set(this.assessments.map(a => a.id));
-                snaps.forEach(snap => {
-                    if (!snap) return;
-                    snap.forEach(d => {
-                        if (!existing.has(d.id)) {
-                            const ad = { ...d.data(), id: d.id };
-                            if (ad.studentId) {
-                                // map back to the student's REAL id so matching never fails
-                                const real = this.students.find(st => normId(st.id) === normId(ad.studentId));
-                                ad.studentId = real ? real.id : normId(ad.studentId);
-                            }
-                            try { Object.defineProperty(ad, '_vaultLoaded', { value: true, enumerable: false }); } catch (e) { }
-                            this.assessments.push(ad);
-                            existing.add(d.id); added++;
-                        }
+                    snaps.forEach((snap, i) => {
+                        if (!snap) return;
+                        const ic = normId(profs.docs[i].data().icNumber);
+                        const owner = this.students.find(st => normId(st.icNumber) === ic);
+                        snap.forEach(d => addOne(d, owner ? owner.id : null));
                     });
-                });
-                // targets = [] (class-la students illa) → cache set panna vendaam
-                // only remember a load as "done" when it really worked (no errors, and not the students-not-loaded fallback)
-                if (!hadErr && targets && targets.length > 0 || (!hadErr && role === 'admin')) {
+                }
+
+                if (!hadErr && (targets === null || (targets && targets.length > 0))) {
                     this.__vaultCacheKey = cacheKey;
                     this.__vaultCacheTime = Date.now();
                 }
