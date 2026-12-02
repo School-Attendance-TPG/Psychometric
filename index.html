@@ -13,7 +13,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="application-name" content="MANASU Lab">
     <meta name="msapplication-TileColor" content="#0d9488">
-    <meta name="msapplication-TileImage" content="icon-192.png">
+    <meta name="msapplication-TileImage" content="icon-192.png?v=20261202">
     <meta name="msapplication-config" content="none">
     <meta name="msapplication-navbutton-color" content="#0d9488">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,11 +27,11 @@
     
     <title>MANASU Lab — Child Psychometric Wellness Portal</title>
     
-    <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="icon-32.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
-    <meta name="msapplication-TileImage" content="icon-192.png">
-    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=20261202">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon-32.png?v=20261202">
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=20261202">
+    <meta name="msapplication-TileImage" content="icon-192.png?v=20261202">
+    <link rel="manifest" href="manifest.json?v=20261202">
     
     <link rel="preload" href="https://fonts.gstatic.com/s/poppins/v21/pxiEyp8kv8JHgFVrFfjz8ldW5g.woff2" as="font" type="font/woff2" crossorigin>
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,9 +43,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
                     
     <!-- ═══════════════════════════════════════════════════════════════
-         FIREBASE CONFIG — SECURE ARCHITECTURE v4.0
+         CLOUD CONFIG — SECURE ARCHITECTURE v4.0
 
-         SECURITY RULES (Paste in Firebase Console → Firestore → Rules):
+         SECURITY RULES (Paste in Cloud Console → Firestore → Rules):
          ───────────────────────────────────────────────────────────────
          rules_version = '2';
          service cloud.firestore {
@@ -117,8 +117,8 @@
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         
-        // SECURITY: Restrict this API key in Firebase Console → Project Settings → General → Restrict Key
-        // SECURITY: Restrict this API key in Firebase Console → Project Settings → Restrict Key
+        // SECURITY: Restrict this API key in Cloud Console → Project Settings → General → Restrict Key
+        // SECURITY: Restrict this API key in Cloud Console → Project Settings → Restrict Key
         const firebaseConfig = {
   apiKey: "AIzaSyD0PiMNIyVwKT8Lne6QOFE9PSBU5k0V0c0",
   authDomain: "psychosomatic-result.firebaseapp.com",
@@ -141,9 +141,9 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
             window.firebaseFunctions = functions;
             window.fb = { signInWithEmailAndPassword, signOut, onAuthStateChanged, collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, query, where, orderBy };
             window.fb.httpsCallable = httpsCallable;
-            console.log('Firebase initialized');
+            console.log('Cloud initialized');
         } catch (e) {
-            console.warn('Firebase not configured — running in localStorage demo mode');
+            console.warn('Cloud not configured — running in localStorage demo mode');
         }
     </script>
 
@@ -1166,128 +1166,6 @@ body.pdf-mode .score-severe { color: #b91c1c !important; }
         body.dark-mode .hero-logo-right:hover {
             border-color: rgba(13,148,136,0.25);
         }
-        @media (max-width: 640px) {
-            .hero-logos {
-                flex-direction: row;
-                gap: 12px;
-                padding: 0 4px;
-                align-items: stretch;
-                perspective: 800px;
-            }
-            .hero-logo-divider { 
-                display: flex; 
-                align-items: center;
-                justify-content: center;
-                width: 24px;
-                flex-shrink: 0;
-            }
-            .hero-logo-divider::before {
-                content: '';
-                width: 2px;
-                height: 40px;
-                background: linear-gradient(180deg, transparent, var(--healing-teal), var(--malaysia-yellow), var(--healing-teal), transparent);
-                opacity: 0.4;
-            }
-            .hero-logo-divider::after {
-                content: '✦';
-                position: absolute;
-                font-size: 0.7rem;
-                color: var(--healing-teal);
-                animation: pulseStar 2s ease-in-out infinite;
-            }
-            @keyframes pulseStar {
-                0%, 100% { transform: scale(1); opacity: 0.6; }
-                50% { transform: scale(1.4); opacity: 1; }
-            }
-            .hero-logo-left, .hero-logo-right {
-                flex: 1;
-                justify-content: center;
-                padding: 16px 10px 14px;
-                flex-direction: column !important;
-                align-items: center !important;
-                text-align: center !important;
-                gap: 10px;
-                position: relative;
-                overflow: hidden;
-                border-radius: 20px;
-                transform-style: preserve-3d;
-                animation: floatCard 4s ease-in-out infinite;
-            }
-            .hero-logo-right {
-                animation-delay: -2s;
-            }
-            @keyframes floatCard {
-                0%, 100% { transform: translateY(0) rotateX(0deg); }
-                50% { transform: translateY(-6px) rotateX(2deg); }
-            }
-            /* Shimmer border effect */
-            .hero-logo-left::before, .hero-logo-right::before {
-                content: '';
-                position: absolute;
-                inset: 0;
-                border-radius: 20px;
-                padding: 1.5px;
-                background: linear-gradient(135deg, var(--healing-teal), var(--malaysia-blue), var(--malaysia-yellow), var(--healing-teal));
-                -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-                -webkit-mask-composite: xor;
-                mask-composite: exclude;
-                opacity: 0.5;
-                animation: shimmerBorder 3s linear infinite;
-                background-size: 300% 300%;
-            }
-            @keyframes shimmerBorder {
-                0% { background-position: 0% 50%; }
-                50% { background-position: 100% 50%; }
-                100% { background-position: 0% 50%; }
-            }
-            .hero-logo-left img, .hero-logo-right img,
-            .school-logo-placeholder {
-                width: 48px;
-                height: 48px;
-                filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
-                animation: logoPulse 3s ease-in-out infinite;
-            }
-            @keyframes logoPulse {
-                0%, 100% { transform: scale(1); }
-                50% { transform: scale(1.08); }
-            }
-            .hero-logo-left .logo-text,
-            .hero-logo-right .logo-text {
-                text-align: center !important;
-            }
-            .hero-logo-left .logo-title,
-            .hero-logo-right .logo-title {
-                font-size: 0.78rem;
-                line-height: 1.3;
-            }
-            .hero-logo-left .logo-sub,
-            .hero-logo-right .logo-sub {
-                font-size: 0.55rem;
-                letter-spacing: 1.5px;
-            }
-            /* Glow effect behind cards */
-            .hero-logo-left::after, .hero-logo-right::after {
-                content: '';
-                position: absolute;
-                bottom: -10px;
-                left: 20%;
-                right: 20%;
-                height: 20px;
-                background: radial-gradient(ellipse, rgba(13,148,136,0.25), transparent 70%);
-                filter: blur(8px);
-                z-index: -1;
-                animation: glowPulse 3s ease-in-out infinite;
-            }
-            .hero-logo-right::after {
-                background: radial-gradient(ellipse, rgba(37,99,235,0.2), transparent 70%);
-                animation-delay: -1.5s;
-            }
-            @keyframes glowPulse {
-                0%, 100% { opacity: 0.4; transform: scaleX(1); }
-                50% { opacity: 0.8; transform: scaleX(1.2); }
-            }
-        }
-
         /* ═══════════════════════════════════════════════════════════════
            MOBILE-FIRST BASE STYLES & TOUCH OPTIMIZATION
         ═══════════════════════════════════════════════════════════════ */
@@ -2367,6 +2245,154 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
             flex-shrink: 0;
         }
         .mission-file-del:hover { background: var(--danger); color: #ffffff; transform: scale(1.12); }
+
+/* ═════════ v5 PATCHES ═════════ */
+
+/* 1 · STEM Mission inputs → purple focus (parent portal stays teal) */
+#stemIcInput:focus, #stemPinInput:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 4px rgba(139,92,246,0.16);
+}
+.ic-input-wrap:focus-within:has(#stemIcInput, #stemPinInput) > i { color: #8b5cf6; }
+body.dark-mode #stemIcInput:focus, body.dark-mode #stemPinInput:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 4px rgba(167,139,250,0.20);
+}
+
+/* 3 · Mobile-only premium co-brand lockup (MANASU Lab × School) */
+@media (max-width: 640px) {
+    .hero-logos {
+        --lockup-bg: #ffffff;
+        --lockup-gold: #b8892b;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: stretch;
+        gap: 0;
+        margin: 0 0 26px;
+        padding: 24px 10px 20px;
+        border: 1px solid transparent;
+        border-radius: 28px;
+        background:
+            linear-gradient(var(--lockup-bg), var(--lockup-bg)) padding-box,
+            linear-gradient(135deg, rgba(201,162,75,0.95), rgba(201,162,75,0.18) 38%, rgba(13,148,136,0.40) 68%, rgba(201,162,75,0.9)) border-box;
+        box-shadow: 0 24px 46px -24px rgba(15,23,42,0.38);
+    }
+    body.dark-mode .hero-logos { --lockup-bg: #0f172a; --lockup-gold: #f5c453; }
+    .hero-logo-left, .hero-logo-right {
+        min-width: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 0 6px;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        text-align: center;
+        animation: none;
+        transform: none;
+    }
+    .hero-logo-left:hover, .hero-logo-right:hover { transform: none; box-shadow: none; }
+    .hero-logo-left img, .hero-logo-right img, .school-logo-placeholder {
+        width: 68px;
+        height: 68px;
+        padding: 7px;
+        border-radius: 22px;
+        background: #ffffff;
+        object-fit: contain;
+        animation: none;
+        filter: none;
+        box-shadow: 0 0 0 1px rgba(15,23,42,0.07), 0 14px 26px -10px rgba(15,23,42,0.40);
+    }
+    .school-logo-placeholder { padding: 0; font-size: 1.7rem; }
+    .hero-logo-left .logo-text, .hero-logo-right .logo-text { text-align: center !important; min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .hero-logo-left .logo-text .logo-title, .hero-logo-right .logo-text .logo-title { margin-bottom: 10px; }
+    .hero-logo-left .logo-text .logo-title {
+        font-size: 1.08rem; line-height: 1.15; letter-spacing: 0.2px;
+    }
+    .hero-logo-right .logo-text .logo-title {
+        font-size: 0.8rem; line-height: 1.3; letter-spacing: 0.1px;
+    }
+    .hero-logo-left .logo-text .logo-sub, .hero-logo-right .logo-text .logo-sub {
+        position: relative;
+        margin-top: auto;
+        padding-top: 9px;
+        font-size: 0.55rem;
+        line-height: 1.5;
+        letter-spacing: 0.16em;
+        font-weight: 700;
+        color: var(--lockup-gold);
+        text-wrap: balance;
+    }
+    .hero-logo-left .logo-text .logo-sub::before, .hero-logo-right .logo-text .logo-sub::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 50%;
+        width: 22px; height: 1px;
+        transform: translateX(-50%);
+        background: var(--lockup-gold);
+        opacity: 0.7;
+    }
+    .hero-logo-divider {
+        display: block;
+        flex: none;
+        width: 1px;
+        max-width: none;
+        height: auto;
+        min-height: 96px;
+        margin: 2px 4px;
+        background: linear-gradient(180deg, transparent, var(--lockup-gold), transparent);
+        opacity: 0.8;
+    }
+    .hero-logo-divider::before, .hero-logo-divider::after { content: none; }
+}
+@media (max-width: 360px) {
+    .hero-logos { padding: 20px 6px 18px; border-radius: 24px; }
+    .hero-logo-left img, .hero-logo-right img, .school-logo-placeholder { width: 58px; height: 58px; border-radius: 18px; }
+    .hero-logo-left .logo-text .logo-title { font-size: 0.98rem; }
+    .hero-logo-right .logo-text .logo-title { font-size: 0.74rem; }
+}
+
+/* 5 · Career Path Prediction — clean mobile layout */
+@media (max-width: 640px) {
+    .glass-card:has(> .career-prediction-card) { padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .career-prediction-card { padding: 18px 14px; margin-bottom: 0; border-radius: 22px; }
+    .career-prediction-card h4 { font-size: 1.02rem; margin-bottom: 10px; }
+    .career-match-item {
+        display: grid;
+        grid-template-columns: 34px 42px minmax(0, 1fr);
+        column-gap: 10px;
+        row-gap: 12px;
+        align-items: center;
+        padding: 14px 14px 16px;
+        margin-bottom: 12px;
+        border-radius: 18px;
+        background: var(--card-bg);
+        box-shadow: 0 6px 18px -10px rgba(15,23,42,0.25);
+    }
+    .career-match-item:hover { transform: none; }
+    .career-match-rank { grid-column: 1; grid-row: 1; width: 34px; height: 34px; font-size: 0.88rem; }
+    .career-match-icon { grid-column: 2; grid-row: 1; width: 42px; height: 42px; }
+    .career-match-bar-wrap {
+        grid-column: 3; grid-row: 1;
+        width: auto; min-width: 0;
+        display: flex; flex-direction: column-reverse; gap: 5px;
+    }
+    .career-match-bar { height: 8px; margin: 0; }
+    .career-match-pct { font-size: 0.95rem; text-align: right; line-height: 1; }
+    .career-match-info { grid-column: 1 / -1; grid-row: 2; }
+    .career-match-name { font-size: 1.02rem; line-height: 1.3; margin-bottom: 4px; overflow-wrap: anywhere; }
+    .career-match-desc { font-size: 0.84rem; line-height: 1.55; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .career-match-info > div[style*="flex-wrap"] { gap: 6px !important; margin-top: 10px !important; }
+    .career-match-info > div[style*="flex-wrap"] span { font-size: 0.72rem !important; padding: 4px 10px !important; line-height: 1.3; }
+    .career-insight-box { padding: 14px; margin-top: 12px; }
+    .career-insight-box p { font-size: 0.86rem; }
+}
+
 </style>
 <base target="_blank">
 <base target="_blank">
@@ -2397,7 +2423,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
 
     <nav class="top-nav" id="topNav">
         <div class="nav-brand" onclick="app.showSection('landing')" style="cursor:pointer">
-            <div class="nav-brand-icon" style="background:transparent; box-shadow:none; padding:0; overflow:hidden;"><img src="icon-192.png" alt="MANASU Lab" style="width:100%; height:100%; object-fit:contain; border-radius:10px;"></div>
+            <div class="nav-brand-icon" style="background:transparent; box-shadow:none; padding:0; overflow:hidden;"><img src="icon-192.png?v=20261202" alt="MANASU Lab" style="width:100%; height:100%; object-fit:contain; border-radius:10px;"></div>
             <div class="nav-brand-text">
                 <h1>MANASU Lab</h1>
                 <span data-i18n="brand_sub">Psychometric Wellness</span>
@@ -2428,7 +2454,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
 <div class="mobile-menu" id="mobileMenu">
     <div class="mobile-menu-header">
         <div class="nav-brand">
-            <div class="nav-brand-icon" style="background:transparent; box-shadow:none; padding:0; overflow:hidden;"><img src="icon-192.png" alt="MANASU Lab" style="width:100%; height:100%; object-fit:contain; border-radius:10px;"></div>
+            <div class="nav-brand-icon" style="background:transparent; box-shadow:none; padding:0; overflow:hidden;"><img src="icon-192.png?v=20261202" alt="MANASU Lab" style="width:100%; height:100%; object-fit:contain; border-radius:10px;"></div>
             <div class="nav-brand-text">
                 <h1>MANASU Lab</h1>
             </div>
@@ -2464,7 +2490,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                 <!-- Logos Banner -->
                 <div class="hero-logos">
                     <div class="hero-logo-left">
-                        <img src="icon-192.png" alt="MANASU Lab Logo">
+                        <img src="icon-192.png?v=20261202" alt="MANASU Lab Logo">
                         <div class="logo-text">
                             <div class="logo-title">MANASU Lab</div>
                             <div class="logo-sub" data-i18n="brand_sub">Psychometric Wellness</div>
@@ -2472,10 +2498,10 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                     </div>
                     <div class="hero-logo-divider"></div>
                     <div class="hero-logo-right">
-                        <img src="school-logo.png" alt="SJKT TPG Logo" onerror="this.outerHTML='<div class=\'school-logo-placeholder\'><i class=\'fas fa-school\'></i></div>'">
+                        <img src="school-logo.png?v=20261202" alt="SJKT TPG Logo" onerror="this.outerHTML='<div class=\'school-logo-placeholder\'><i class=\'fas fa-school\'></i></div>'">
                         <div class="logo-text">
                             <div class="logo-title">SJKT Telok<br>Panglima Garang</div>
-                            <div class="logo-sub">Official Partner School</div>
+                            <div class="logo-sub" data-i18n="partner_school">Official Partner School</div>
                         </div>
                     </div>
                 </div>
@@ -2524,11 +2550,11 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                     <div class="glass-card" style="padding:32px;">
                         <div class="ic-input-wrap">
                             <i class="fas fa-id-card"></i>
-                            <input type="text" class="input-premium" id="parentIcInput" placeholder="e.g. 100901041234" maxlength="14" autocomplete="off" onkeydown="if(event.key==='Enter') app.searchByIC()">
+                            <input type="text" class="input-premium" id="parentIcInput" data-i18n-placeholder="ph_mykid" placeholder="e.g. 100901041234" maxlength="14" autocomplete="off" onkeydown="if(event.key==='Enter') app.searchByIC()">
                         </div>
                         <div class="ic-input-wrap" style="margin-top:12px;">
                             <i class="fas fa-lock"></i>
-                            <input type="password" class="input-premium" id="parentPinInput" placeholder="Enter 4-digit PIN" maxlength="4" autocomplete="off" onkeydown="if(event.key==='Enter') app.searchByIC()">
+                            <input type="password" class="input-premium" id="parentPinInput" data-i18n-placeholder="ph_pin" placeholder="Enter 4-digit PIN" maxlength="4" autocomplete="off" onkeydown="if(event.key==='Enter') app.searchByIC()">
                         </div>
                         <button class="btn btn-teal" style="width:100%; margin-bottom:12px;" onclick="app.searchByIC()">
                             <i class="fas fa-search"></i> <span data-i18n="btn_view_results">View Results</span>
@@ -2536,9 +2562,9 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                         <p style="text-align:center; font-size:0.8rem; color:var(--text-muted);" data-i18n="portal_hint">Enter MyKid number without dashes or spaces</p>
                     </div>
                     <div class="security-badges">
-                        <div class="sec-badge"><i class="fas fa-lock"></i> End-to-End Encryption</div>
-                        <div class="sec-badge"><i class="fas fa-user-secret"></i> HIPAA Compliant</div>
-                        <div class="sec-badge"><i class="fas fa-shield-alt"></i> MOE Approved</div>
+                        <div class="sec-badge"><i class="fas fa-lock"></i> <span data-i18n="sec_e2e">End-to-End Encryption</span></div>
+                        <div class="sec-badge"><i class="fas fa-user-secret"></i> <span data-i18n="sec_hipaa">HIPAA Compliant</span></div>
+                        <div class="sec-badge"><i class="fas fa-shield-alt"></i> <span data-i18n="sec_moe">MOE Approved</span></div>
                     </div>
                 </div>
             </div>
@@ -2558,7 +2584,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                 </div>
                 
                 <div class="result-actions no-print">
-                    <button class="btn btn-sm btn-outline" onclick="app.goBackFromResults()"><i class="fas fa-arrow-left"></i> Back</button>
+                    <button class="btn btn-sm btn-outline" onclick="app.goBackFromResults()"><i class="fas fa-arrow-left"></i> <span data-i18n="btn_back_plain">Back</span></button>
 
 
                 </div>
@@ -2592,7 +2618,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                         <h4><i class="fas fa-clipboard-list"></i> <span data-i18n="counselor_notes">Counselor Recommendations</span></h4>
                         <p id="counselorNotes">-</p>
                         <div class="counselor-signature">
-                            <img class="counselor-avatar" src="counselor.jpg" alt="Counselor" onerror="this.outerHTML='<div class=\'counselor-avatar\'>S</div>'">
+                            <img class="counselor-avatar" src="counselor.jpg?v=20261202" alt="Counselor" onerror="this.outerHTML='<div class=\'counselor-avatar\'>S</div>'">
                             <div class="counselor-details">
                                 <h5>Subashini Sivalingam</h5>
                                 <span data-i18n="counselor_title">Guidance & Counseling Teacher, SJKT TPG</span>
@@ -2610,7 +2636,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                         <p style="color:var(--text-secondary); font-size:0.85rem; margin-bottom:16px; line-height:1.6;" data-i18n="career_prediction_desc">Based on the student's psychometric profile, here are the top career paths that align with their natural strengths and abilities.</p>
                         <div id="careerMatchesList">
                             <div class="career-empty">
-                                <img src="icon-192.png" alt="MANASU Lab" style="width:48px; height:48px; object-fit:contain; opacity:0.4; margin-bottom:12px;">
+                                <img src="icon-192.png?v=20261202" alt="MANASU Lab" style="width:48px; height:48px; object-fit:contain; opacity:0.4; margin-bottom:12px;">
                                 <h4 data-i18n="career_no_data">No career data available</h4>
                             </div>
                         </div>
@@ -2632,7 +2658,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                 <div class="glass-card" style="padding:32px; text-align:left;">
                     <form id="teacherLoginForm" onsubmit="app.teacherLogin(event)">
                         <div class="form-group">
-                            <label>Email Address</label>
+                            <label data-i18n="login_email">Email Address</label>
                             <input type="email" id="teacherUsername" class="input-premium" placeholder="teacher@sjkt-tpg.edu.my" required autocomplete="off">
                         </div>
                         <div class="form-group">
@@ -2675,7 +2701,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                         </button>
                     </form>
                     <div style="margin-top:20px; padding-top:20px; border-top:1px solid var(--glass-border); text-align:center;">
-                        <p style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-info-circle" style="margin-right:6px;"></i><span data-i18n="login_firebase">Firebase Authentication Protected</span></p>
+                        <p style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-info-circle" style="margin-right:6px;"></i><span data-i18n="login_firebase">Protected by Secure Authentication</span></p>
                     </div>
                 </div>
             </div>
@@ -2707,11 +2733,11 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                     <div class="glass-card" style="padding:32px;">
                         <div class="ic-input-wrap">
                             <i class="fas fa-id-card"></i>
-                            <input type="text" class="input-premium" id="stemIcInput" placeholder="e.g. 100901041234" maxlength="14" autocomplete="off" onkeydown="if(event.key==='Enter') app.searchStemMission()">
+                            <input type="text" class="input-premium" id="stemIcInput" data-i18n-placeholder="ph_mykid" placeholder="e.g. 100901041234" maxlength="14" autocomplete="off" onkeydown="if(event.key==='Enter') app.searchStemMission()">
                         </div>
                         <div class="ic-input-wrap" style="margin-top:12px;">
                             <i class="fas fa-lock"></i>
-                            <input type="password" class="input-premium" id="stemPinInput" placeholder="Enter 4-digit PIN" maxlength="4" autocomplete="off" onkeydown="if(event.key==='Enter') app.searchStemMission()">
+                            <input type="password" class="input-premium" id="stemPinInput" data-i18n-placeholder="ph_pin" placeholder="Enter 4-digit PIN" maxlength="4" autocomplete="off" onkeydown="if(event.key==='Enter') app.searchStemMission()">
                         </div>
                         <button class="btn" style="width:100%; margin-bottom:12px; background: linear-gradient(135deg, #8b5cf6, #3b82f6); color: white; box-shadow: 0 4px 20px rgba(139,92,246,0.35);" onclick="app.searchStemMission()">
                             <i class="fas fa-search"></i> <span data-i18n="stem_access_btn">Access Missions</span>
@@ -2757,8 +2783,8 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
             </div>
             <div id="stemResourcePreview" style="min-height:180px;"></div>
             <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:18px;">
-                <button class="btn btn-outline" type="button" onclick="app.closeStemResource()"><i class="fas fa-arrow-left"></i> Back to Mission</button>
-                <a id="stemResourceOpenLink" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(135deg,#8b5cf6,#3b82f6); color:white; text-decoration:none;"><i class="fas fa-external-link-alt"></i> Open Resource</a>
+                <button class="btn btn-outline" type="button" onclick="app.closeStemResource()"><i class="fas fa-arrow-left"></i> <span data-i18n="res_back_btn">Back to Mission</span></button>
+                <a id="stemResourceOpenLink" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(135deg,#8b5cf6,#3b82f6); color:white; text-decoration:none;"><i class="fas fa-external-link-alt"></i> <span data-i18n="res_open_btn">Open Resource</span></a>
             </div>
         </div>
     </div>
@@ -2770,7 +2796,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
             <aside class="admin-sidebar" id="adminSidebar">
                 <div class="admin-sidebar-header">
                     <div class="asb-brand">
-                        <img class="asb-logo" src="icon-192.png" alt="MANASU Lab">
+                        <img class="asb-logo" src="icon-192.png?v=20261202" alt="MANASU Lab">
                         <div class="asb-text">
                             <h3>MANASU Lab <span class="asb-role" data-i18n="sidebar_admin">Admin</span></h3>
                             <p data-i18n="sidebar_control_center">Counselor Control Center</p>
@@ -2798,7 +2824,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
     </button>
     <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--glass-border); text-align:center;">
         <div style="margin-bottom:4px;"><i class="fas fa-shield-alt" style="color:var(--malaysia-yellow); font-size:0.8rem;"></i></div>
-        <div style="font-size:0.7rem;" data-i18n="secured_by">Secured by Firebase</div>
+        <div style="font-size:0.7rem;" data-i18n="secured_by">Secure & Encrypted</div>
         <div style="font-size:0.65rem; color:var(--text-muted);" data-i18n="version">v3.0 Premium</div>
     </div>
 </div>
@@ -2878,7 +2904,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                     <div class="data-table-container">
                         <table class="data-table">
                             <thead><tr><th data-i18n="th_date">Date</th><th data-i18n="th_student">Student</th><th data-i18n="th_overall">Overall</th><th data-i18n="th_severity">Severity</th><th data-i18n="th_status">Status</th><th data-i18n="th_actions">Actions</th></tr></thead>
-                            <tbody id="assessmentsTableBody"><tr><td colspan="6" style="text-align:center; padding:40px;">Loading...</td></tr></tbody>
+                            <tbody id="assessmentsTableBody"><tr><td colspan="6" style="text-align:center; padding:40px;" data-i18n="loading_text">Loading...</td></tr></tbody>
                         </table>
                     </div>
                 </div>
@@ -2914,7 +2940,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
     </div>
 </div>
                         <div style="display:flex; align-items:center; gap:10px; margin-top:14px; flex-wrap:wrap;">
-                            <span style="font-size:0.85rem; color:var(--text-secondary); font-weight:600;"><i class="fas fa-language"></i> ID Card Language</span>
+                            <span style="font-size:0.85rem; color:var(--text-secondary); font-weight:600;"><i class="fas fa-language"></i> <span data-i18n="id_card_lang">ID Card Language</span></span>
                             <button type="button" class="btn btn-sm btn-primary" data-qrlang="en" onclick="app.setQRLang('en')">EN</button>
                             <button type="button" class="btn btn-sm btn-outline" data-qrlang="ms" onclick="app.setQRLang('ms')">MS</button>
                         </div>
@@ -2991,7 +3017,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
             <aside class="admin-sidebar" id="teacherSidebar">
                 <div class="admin-sidebar-header">
                     <div class="asb-brand">
-                        <img class="asb-logo" src="icon-192.png" alt="MANASU Lab">
+                        <img class="asb-logo" src="icon-192.png?v=20261202" alt="MANASU Lab">
                         <div class="asb-text">
                             <h3>MANASU Lab <span class="asb-role" data-i18n="sidebar_teacher">Teacher</span></h3>
                             <p data-i18n="teacher_sidebar_subtitle">Class Results Viewer</p>
@@ -3014,7 +3040,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                     </button>
                     <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--glass-border); text-align:center;">
                         <div style="margin-bottom:4px;"><i class="fas fa-shield-alt" style="color:var(--malaysia-yellow); font-size:0.8rem;"></i></div>
-                        <div style="font-size:0.7rem;" data-i18n="secured_by">Secured by Firebase</div>
+                        <div style="font-size:0.7rem;" data-i18n="secured_by">Secure & Encrypted</div>
                         <div style="font-size:0.65rem; color:var(--text-muted);" data-i18n="version">v3.0 Premium</div>
                     </div>
                 </div>
@@ -3141,7 +3167,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                     <div class="form-group"><label data-i18n="form_age">Age</label><input type="number" id="stuAge" class="input-premium" placeholder="e.g. 12" min="5" max="18"></div>
                     <div class="form-group"><label data-i18n="form_parent_name">Parent Name</label><input type="text" id="stuParent" class="input-premium" placeholder="e.g. Mr. Kumar"></div>
                     <div class="form-group"><label data-i18n="form_parent_phone">Parent Phone</label><input type="tel" id="stuPhone" class="input-premium" placeholder="e.g. 012-3456789"></div>
-                    <div class="form-group"><label>Parent PIN (4 digits)</label><input type="password" id="stuParentPin" class="input-premium" placeholder="e.g. 4829" maxlength="4" pattern="\d{4}" autocomplete="new-password"></div>
+                    <div class="form-group"><label data-i18n="form_parent_pin_4">Parent PIN (4 digits)</label><input type="password" id="stuParentPin" class="input-premium" placeholder="e.g. 4829" maxlength="4" pattern="\d{4}" autocomplete="new-password"></div>
                 </div>
                 <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:24px;">
                     <button type="button" class="btn btn-outline" onclick="app.closeStudentModal()" data-i18n="btn_cancel">Cancel</button>
@@ -3240,21 +3266,21 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
             <div style="width:60px; height:60px; background:rgba(37,211,102,0.1); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; margin-bottom:16px;">
                 <i class="fab fa-whatsapp" style="font-size:1.6rem; color:#25d366;"></i>
             </div>
-            <h3 style="margin-bottom:8px;">PIN Set Successfully!</h3>
-            <p style="color:var(--text-secondary); margin-bottom:16px; font-size:0.9rem;">Share this 4-digit PIN with the parent securely.</p>
+            <h3 style="margin-bottom:8px;" data-i18n="pin_ok_title">PIN Set Successfully!</h3>
+            <p style="color:var(--text-secondary); margin-bottom:16px; font-size:0.9rem;" data-i18n="pin_share_desc">Share this 4-digit PIN with the parent securely.</p>
             <div style="background:var(--card-bg); border:2px dashed var(--healing-teal); border-radius:16px; padding:20px; margin-bottom:20px;">
-                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:4px;">Parent PIN</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:4px;" data-i18n="pin_label">Parent PIN</div>
                 <div style="font-size:2.2rem; font-weight:800; color:var(--text-primary); letter-spacing:8px;" id="sharePinValue">----</div>
             </div>
             <div style="display:flex; gap:10px; justify-content:center;">
-                <button class="btn btn-outline" onclick="app.closePinShareModal()">Close</button>
+                <button class="btn btn-outline" onclick="app.closePinShareModal()" data-i18n="pin_close">Close</button>
                 <button class="btn" style="background:#25d366; color:white;" onclick="app.sharePinFromModal()">
-                    <i class="fab fa-whatsapp"></i> Share via WhatsApp
+                    <i class="fab fa-whatsapp"></i> <span data-i18n="pin_share_wa">Share via WhatsApp</span>
                 </button>
             </div>
             <p style="margin-top:16px; font-size:0.75rem; color:var(--text-muted);">
                 <i class="fas fa-lock" style="margin-right:4px;"></i>
-                This PIN is encrypted in Firebase. You cannot see it again after closing.
+                <span data-i18n="pin_note">This PIN is encrypted and stored securely. You cannot see it again after closing.</span>
             </p>
         </div>
     </div>
@@ -3595,6 +3621,27 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                 hero_title: 'Understanding Young Minds,<br>One Assessment at a Time',
                 hero_subtitle: 'SJKT Telok Panglima Garang Psychometric Portal\nAn online platform that enables parents to easily and securely access and review their children\'s psychometric assessment results using their MyKid number.',
                 btn_check_results: 'Check Results',
+                partner_school: 'Official Partner School',
+                ph_mykid: 'e.g. 100901041234',
+                ph_pin: 'Enter 4-digit PIN',
+                sec_e2e: 'End-to-End Encryption',
+                sec_hipaa: 'HIPAA Compliant',
+                sec_moe: 'MOE Approved',
+                btn_back_plain: 'Back',
+                res_back_btn: 'Back to Mission',
+                res_open_btn: 'Open Resource',
+                res_hint_video: 'Watch the video here. When you finish, close this window and continue your STEM mission.',
+                res_watch: 'Watch and learn',
+                res_video_preview: 'Video preview',
+                pin_ok_title: 'PIN Set Successfully!',
+                pin_share_desc: 'Share this 4-digit PIN with the parent securely.',
+                pin_label: 'Parent PIN',
+                pin_close: 'Close',
+                pin_share_wa: 'Share via WhatsApp',
+                pin_note: 'This PIN is encrypted and stored securely. You cannot see it again after closing.',
+                form_parent_pin_4: 'Parent PIN (4 digits)',
+                id_card_lang: 'ID Card Language',
+                loading_text: 'Loading...',
                 btn_counselor_login: 'Counselor Login',
                 stat_students: 'Students Assessed',
                 stat_assessments: 'Assessments',
@@ -3665,13 +3712,13 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                 nav_home: 'Home',
                 nav_parent_portal: 'Parent Portal',
                 nav_stem_mission: 'STEM Mission',
-                secured_by: 'Secured by Firebase',
+                secured_by: 'Secure & Encrypted',
                 version: 'v3.0 Premium',
                 login_title: 'Counselor Portal',
                 login_subtitle: 'Secure access for authorized counseling staff only',
                 login_email: 'Email Address',
                 login_password: 'Password',
-                login_firebase: 'Firebase Authentication Protected',
+                login_firebase: 'Protected by Secure Authentication',
                 admin_dash_title: 'Dashboard',
                 admin_dash_subtitle: 'Overview of psychometric wellness metrics',
                 stat_total_students: 'Total Students',
@@ -3849,6 +3896,27 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                 hero_title: 'இளம் மனங்களைப் புரிந்துகொள்ளுதலும்,<br>மதிப்பீடு செய்தலும்',
                 hero_subtitle: 'SJKT தெலுக் பாங்லிமா காராங் உளவியல் மதிப்பீட்டு இணையதளம்\nபெற்றோர்கள் தங்கள் குழந்தைகளின் உளவியல் மதிப்பீட்டு முடிவுகளை எளிதாகவும் பாதுகாப்பாகவும் அணுகுவதற்கான ஒரு இணையதளம்.',
                 btn_check_results: 'முடிவுகளைச் சரிபார்க்கவும்',
+                partner_school: 'அதிகாரப்பூர்வ கூட்டாளி பள்ளி',
+                ph_mykid: 'எ.கா. 100901041234',
+                ph_pin: '4 இலக்க PIN ஐ உள்ளிடவும்',
+                sec_e2e: 'முழுமையான குறியாக்கம்',
+                sec_hipaa: 'HIPAA இணக்கம்',
+                sec_moe: 'MOE ஒப்புதல் பெற்றது',
+                btn_back_plain: 'பின்செல்',
+                res_back_btn: 'பணிக்குத் திரும்பு',
+                res_open_btn: 'வளத்தைத் திற',
+                res_hint_video: 'வீடியோவை இங்கே பாருங்கள். முடிந்ததும் இந்த சாளரத்தை மூடி உங்கள் STEM பணியைத் தொடருங்கள்.',
+                res_watch: 'பார்த்துக் கற்கவும்',
+                res_video_preview: 'வீடியோ முன்னோட்டம்',
+                pin_ok_title: 'PIN வெற்றிகரமாக அமைக்கப்பட்டது!',
+                pin_share_desc: 'இந்த 4 இலக்க PIN ஐ பெற்றோருடன் பாதுகாப்பாகப் பகிருங்கள்.',
+                pin_label: 'பெற்றோர் PIN',
+                pin_close: 'மூடு',
+                pin_share_wa: 'WhatsApp வழியாகப் பகிர்',
+                pin_note: 'இந்த PIN குறியாக்கம் செய்யப்பட்டு பாதுகாப்பாகச் சேமிக்கப்பட்டுள்ளது. மூடிய பின் மீண்டும் பார்க்க முடியாது.',
+                form_parent_pin_4: 'பெற்றோர் PIN (4 இலக்கம்)',
+                id_card_lang: 'அடையாள அட்டை மொழி',
+                loading_text: 'ஏற்றுகிறது...',
                 btn_counselor_login: 'ஆலோசகர் உள்நுழைவு',
                 stat_students: 'மதிப்பீடு செய்யப்பட்ட மாணவர்கள்',
                 stat_assessments: 'மதிப்பீடுகள்',
@@ -3919,13 +3987,13 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                 nav_home: 'முகப்பு',
                 nav_parent_portal: 'பெற்றோர் இணையதளம்',
                 nav_stem_mission: 'STEM பணி',
-                secured_by: 'Firebase மூலம் பாதுகாக்கப்பட்டது',
+                secured_by: 'பாதுகாப்பானது & குறியாக்கம் செய்யப்பட்டது',
                 version: 'v3.0 பிரீமியம்',
                 login_title: 'ஆலோசகர் இணையதளம்',
                 login_subtitle: 'அங்கீகரிக்கப்பட்ட ஆலோசகர் ஊழியர்களுக்கு மட்டும் பாதுகாப்பான அணுகல்',
                 login_email: 'மின்னஞ்சல் முகவரி',
                 login_password: 'கடவுச்சொல்',
-                login_firebase: 'Firebase அங்கீகாரம் பாதுகாக்கப்பட்டது',
+                login_firebase: 'பாதுகாப்பான அங்கீகாரத்தால் பாதுகாக்கப்படுகிறது',
                 admin_dash_title: 'டாஷ்போர்டு',
                 admin_dash_subtitle: 'உளவியல் ஆரோக்கிய அளவுகோல்களின் கண்ணோட்டம்',
                 stat_total_students: 'மொத்த மாணவர்கள்',
@@ -4103,6 +4171,27 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                 hero_title: 'Memahami Minda Anak,<br>Satu Penilaian pada Satu Masa',
                 hero_subtitle: 'Portal Psikometrik SJKT Telok Panglima Garang\nPlatform dalam talian yang membolehkan ibu bapa mengakses dan menyemak keputusan penilaian psikometrik anak-anak mereka dengan mudah dan selamat menggunakan nombor MyKid.',
                 btn_check_results: 'Semak Keputusan',
+                partner_school: 'Sekolah Rakan Rasmi',
+                ph_mykid: 'cth. 100901041234',
+                ph_pin: 'Masukkan PIN 4 digit',
+                sec_e2e: 'Penyulitan Hujung-ke-Hujung',
+                sec_hipaa: 'Mematuhi HIPAA',
+                sec_moe: 'Diluluskan KPM',
+                btn_back_plain: 'Kembali',
+                res_back_btn: 'Kembali ke Misi',
+                res_open_btn: 'Buka Sumber',
+                res_hint_video: 'Tonton video di sini. Apabila selesai, tutup tetingkap ini dan teruskan misi STEM anda.',
+                res_watch: 'Tonton dan belajar',
+                res_video_preview: 'Pratonton video',
+                pin_ok_title: 'PIN Berjaya Ditetapkan!',
+                pin_share_desc: 'Kongsi PIN 4 digit ini dengan ibu bapa secara selamat.',
+                pin_label: 'PIN Ibu Bapa',
+                pin_close: 'Tutup',
+                pin_share_wa: 'Kongsi melalui WhatsApp',
+                pin_note: 'PIN ini disulitkan dan disimpan dengan selamat. Anda tidak dapat melihatnya semula selepas ditutup.',
+                form_parent_pin_4: 'PIN Ibu Bapa (4 digit)',
+                id_card_lang: 'Bahasa Kad ID',
+                loading_text: 'Memuatkan...',
                 btn_counselor_login: 'Log Masuk Kaunselor',
                 stat_students: 'Pelajar Dinilai',
                 stat_assessments: 'Penilaian',
@@ -4173,13 +4262,13 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                 nav_home: 'Laman Utama',
                 nav_parent_portal: 'Portal Ibu Bapa',
                 nav_stem_mission: 'Misi STEM',
-                secured_by: 'Dilindungi oleh Firebase',
+                secured_by: 'Selamat & Disulitkan',
                 version: 'v3.0 Premium',
                 login_title: 'Portal Kaunselor',
                 login_subtitle: 'Akses selamat untuk kakitangan kaunseling yang dibenarkan sahaja',
                 login_email: 'Alamat Emel',
                 login_password: 'Kata Laluan',
-                login_firebase: 'Dilindungi Pengesahan Firebase',
+                login_firebase: 'Dilindungi Pengesahan Selamat',
                 admin_dash_title: 'Papan Pemuka',
                 admin_dash_subtitle: 'Gambaran keseluruhan metrik kesejahteraan psikometrik',
                 stat_total_students: 'Jumlah Pelajar',
@@ -4451,7 +4540,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
     this.setLang(['en', 'ms', 'ta'].includes(qrLangParam) ? qrLangParam : 'en'); // QR link language → parent sees results in that language
 
     // ✅ RESTORE SESSION USER (so refresh doesn't logout)
-    this.currentUser = null; // Auth from Firebase only
+    this.currentUser = null; // Auth from Cloud only
 
     // Set today's date for inputs
     const today = new Date().toISOString().split('T')[0];
@@ -4486,7 +4575,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
 
         if (hasUrlParams) {
             this.checkUrlParams(pending);
-            // Retry after Firebase loads (in case student data wasn't ready)
+            // Retry after Cloud loads (in case student data wasn't ready)
             setTimeout(() => this.checkUrlParams(pending), 2000);
             return; // Skip session restore if QR/link params present
         }
@@ -4682,7 +4771,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
                 const lastTeacherPage = localStorage.getItem('manasu_lastTeacherPage') || 'classResults';
                 if (lastSection === 'teacherDashboard' || document.getElementById('teacherLogin')?.classList.contains('active')) {
                     this.showSection('teacherDashboard');
-                    // Load Firebase data first, then render dropdown
+                    // Load Cloud data first, then render dropdown
                     this.loadStudentsFromFirebase().then(() => {
                         this.renderTeacherClassSelect();
                         this.showTeacherPage(lastTeacherPage);
@@ -4713,7 +4802,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
     });
 },
 
-        // 🔍 Connection self-test — exact Firebase error codes report pannum
+        // 🔍 Connection self-test — exact Cloud error codes report pannum
         async runConnectionTest() {
             if (!this.firebaseReady || !this.db) return;
             const out = [];
@@ -4738,7 +4827,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
             }
             const failed = out.filter(l => l.includes('FAILED') || l.includes('MISSING'));
             if (failed.length > 0) {
-                alert('\U0001F50D MANASU Connection Test\n\n' + out.join('\n') + '\n\nFAILED items-ah Firebase Rules-la check pannunga!');
+                alert('\U0001F50D MANASU Connection Test\n\n' + out.join('\n') + '\n\nFAILED items: please check the cloud database rules!');
             } else {
                 console.log('[SELFTEST] all reads OK:', out.join(' | '));
             }
@@ -4759,7 +4848,7 @@ body.dark-mode .qr-dropdown-empty { color: #94a3b8; }
             
             window.addEventListener('appinstalled', () => {
                 this.deferredPrompt = null;
-                this.showToast('MANASU Lab installed successfully!', 'success');
+                this.showToast(this.tm('MANASU Lab installed successfully!', 'MANASU Lab berjaya dipasang!'), 'success');
             });
         },
 
@@ -4920,6 +5009,16 @@ _renderAdminPage(page) {
                     el.placeholder = this.i18n[lang][key];
                 }
             });
+            // refresh an open resource popup title (default titles are language based)
+            try {
+                const _mo = document.getElementById('stemResourceModal');
+                if (_mo && _mo.classList.contains('show') && this._openRes) {
+                    const _m = this.stemMissions.find(x => x.id === this._openRes.missionId);
+                    const _r = _m && this.getMissionResources(_m)[this._openRes.idx];
+                    const _t = document.getElementById('stemResourceModalTitle');
+                    if (_r && _t) _t.textContent = _r.title;
+                }
+            } catch (e) {}
             // Update severity filter dropdown options
             const severityFilter = document.getElementById('severityFilter');
             if (severityFilter) {
@@ -5027,7 +5126,7 @@ _renderAdminPage(page) {
             const now = Date.now();
             if (this.pinLockUntil[cleanIc] && now < this.pinLockUntil[cleanIc]) {
                 const mins = Math.ceil((this.pinLockUntil[cleanIc] - now) / 60000);
-                this.showToast(`Too many failed attempts. Try again in ${mins} minute(s).`, 'error');
+                this.showToast((this.tm('Too many failed attempts. Try again in ', 'Terlalu banyak percubaan gagal. Cuba lagi dalam ') + mins + this.tm(' minute(s).', ' minit.')), 'error');
                 return;
             }
 
@@ -5093,7 +5192,7 @@ _renderAdminPage(page) {
                         this.showToast(this.tm('Too many failed attempts. Locked for 30 minutes.', 'Terlalu banyak percubaan gagal. Dikunci selama 30 minit.'), 'error');
                     } else {
                         const remaining = 3 - this.pinAttempts[cleanIc];
-                        this.showToast(`Invalid PIN. ${remaining} attempt(s) remaining.`, 'error');
+                        this.showToast((this.tm('Invalid PIN. ', 'PIN tidak sah. ') + remaining + this.tm(' attempt(s) remaining.', ' percubaan berbaki.')), 'error');
                     }
                     btn.innerHTML = originalText;
                     btn.disabled = false;
@@ -5117,7 +5216,7 @@ _renderAdminPage(page) {
                     } catch (e) {
                         // 🔍 Diagnostic — silent-ah fail aaga koodathu
                         if (e && e.code === 'permission-denied') {
-                            this.showToast('⚠️ RULES BLOCK! Firebase Console → Firestore → Rules-la "students/{myKid}" keela "match /assessments" rule illa. Update pannunga!', 'error');
+                            this.showToast(this.tm('⚠️ Access rules are blocking assessment data. Please update the cloud database rules for students/{myKid}/assessments.', '⚠️ Peraturan akses menyekat data penilaian. Sila kemas kini peraturan pangkalan data awan untuk students/{myKid}/assessments.'), 'error');
                         }
                     }
                     if (assessments.length === 0) {
@@ -5132,7 +5231,7 @@ _renderAdminPage(page) {
                             });
                         } catch (e) {
                             if (e && e.code === 'permission-denied') {
-                                this.showToast('⚠️ Top-level assessments um block aagudhu. Rules update thaan fix!', 'error');
+                                this.showToast(this.tm('⚠️ Top-level assessments are blocked. Please update the database rules.', '⚠️ Penilaian peringkat atas disekat. Sila kemas kini peraturan pangkalan data.'), 'error');
                             }
                         }
                     }
@@ -5171,7 +5270,7 @@ _renderAdminPage(page) {
             btn.disabled = true;
 
             const doTeacherLogin = async () => {
-                // Load students from Firebase first (teacher needs class data)
+                // Load students from Cloud first (teacher needs class data)
                 await this.loadStudentsFromFirebase();
 
                 await this.renderTeacherClassSelect();
@@ -5187,13 +5286,13 @@ _renderAdminPage(page) {
                 try {
                     const { signInWithEmailAndPassword } = window.fb;
                     const userCredential = await signInWithEmailAndPassword(this.auth, email, password);
-                    // ✅ FIX: Store clean object instead of spreading Firebase user
+                    // ✅ FIX: Store clean object instead of spreading Cloud user
                     // SECURITY: Verify teacher role from Firestore before granting access
                     try {
                         const tDoc = await window.fb.getDoc(window.fb.doc(this.db, 'users', userCredential.user.uid));
                         if (!tDoc.exists() || tDoc.data().role !== 'teacher') {
                             await window.fb.signOut(this.auth);
-                            this.showToast('Access denied: Not a teacher account.', 'error');
+                            this.showToast(this.tm('Access denied: Not a teacher account.', 'Akses ditolak: Bukan akaun guru.'), 'error');
                             btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> ' + this.t('btn_sign_in');
                             btn.disabled = false;
                             return;
@@ -5209,7 +5308,7 @@ _renderAdminPage(page) {
                         };
                     } catch (roleErr) {
                         console.warn('Role check failed');
-                        this.showToast('Login failed: Unable to verify role.', 'error');
+                        this.showToast(this.tm('Login failed: Unable to verify role.', 'Log masuk gagal: Tidak dapat mengesahkan peranan.'), 'error');
                         btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> ' + this.t('btn_sign_in');
                         btn.disabled = false;
                         return;
@@ -5217,7 +5316,7 @@ _renderAdminPage(page) {
                     await doTeacherLogin();
                     return;
                 } catch (err) {
-                    console.warn('Firebase auth failed');
+                    console.warn('Cloud auth failed');
                 }
             }
 
@@ -5269,10 +5368,10 @@ _renderAdminPage(page) {
             const select = document.getElementById('teacherClassSelect');
             if (!select) return;
 
-            // Show loading state while Firebase loads
+            // Show loading state while Cloud loads
             if (this.students.length === 0) {
                 select.innerHTML = '<option value="" data-i18n="form_select_class_option">-- Loading Classes... --</option>';
-                // Wait for Firebase data then re-render
+                // Wait for Cloud data then re-render
                 await this.loadStudentsFromFirebase();
             }
 
@@ -5338,7 +5437,7 @@ _renderAdminPage(page) {
             if (!isLoading) return;
             const spin = (cols) => '<tr><td colspan="' + cols + '" style="text-align:center; padding:40px;">' +
                 '<i class="fas fa-spinner fa-spin" style="color:var(--healing-teal); font-size:1.5rem;"></i>' +
-                '<div style="margin-top:10px; color:var(--text-muted); font-size:0.85rem;">Loading results...</div></td></tr>';
+                '<div style="margin-top:10px; color:var(--text-muted); font-size:0.85rem;">' + this.tm('Loading results...', 'Memuatkan keputusan...') + '</div></td></tr>';
             const st = document.getElementById('teacherStudentsTableBody');
             if (st) st.innerHTML = spin(7);
             const at = document.getElementById('teacherAssessmentsTableBody');
@@ -5386,7 +5485,7 @@ _renderAdminPage(page) {
                 return;
             }
 
-            // Load students from Firebase if local array is empty
+            // Load students from Cloud if local array is empty
             if (this.students.length === 0) {
                 await this.loadStudentsFromFirebase();
             }
@@ -5445,7 +5544,7 @@ _renderAdminPage(page) {
                 return;
             }
 
-            // Load students from Firebase if local array is empty
+            // Load students from Cloud if local array is empty
             if (this.students.length === 0) {
                 await this.loadStudentsFromFirebase();
             }
@@ -5548,7 +5647,7 @@ _renderAdminPage(page) {
 
 showCloudResults(student, assessments) {
     if (!assessments || assessments.length === 0) {
-        this.showToast('No assessments found for this student', 'info');
+        this.showToast(this.tm('No assessments found for this student', 'Tiada penilaian ditemui untuk murid ini'), 'info');
         return;
     }
     
@@ -5593,7 +5692,7 @@ showCloudResults(student, assessments) {
             `;
         });
     }
-    document.getElementById('domainBars').innerHTML = barsHtml || '<p style="color:var(--text-muted); text-align:center;">No domain data</p>';
+    document.getElementById('domainBars').innerHTML = barsHtml || '<p style="color:var(--text-muted); text-align:center;">' + this.tm('No domain data', 'Tiada data domain') + '</p>';
     
     let detailsHtml = '';
     if (latest.domains) {
@@ -5621,7 +5720,7 @@ showCloudResults(student, assessments) {
             `;
         });
     }
-    document.getElementById('domainDetails').innerHTML = detailsHtml || '<p style="color:var(--text-muted); text-align:center;">No detailed data</p>';
+    document.getElementById('domainDetails').innerHTML = detailsHtml || '<p style="color:var(--text-muted); text-align:center;">' + this.tm('No detailed data', 'Tiada data terperinci') + '</p>';
     
         document.getElementById('counselorNotes').innerHTML = this.getNotes(latest);
     
@@ -5678,7 +5777,7 @@ showCloudResults(student, assessments) {
             this.toggleResultButtons();
             const assessments = this.assessments.filter(a => a.studentId === student.id).sort((a,b) => b.date.localeCompare(a.date));
             if (assessments.length === 0) {
-                this.showToast('No assessments found for this student', 'info');
+                this.showToast(this.tm('No assessments found for this student', 'Tiada penilaian ditemui untuk murid ini'), 'info');
                 return;
             }
             const latest = assessments[0];
@@ -5965,7 +6064,7 @@ showCloudResults(student, assessments) {
             const predictions = this.getCareerPredictions(domains);
             const lang = this.currentLang;
             if (predictions.length === 0) {
-                container.innerHTML = '<div class="career-empty"><img src="icon-192.png" alt="MANASU Lab" style="width:48px;height:48px;object-fit:contain;opacity:0.4;margin-bottom:12px;"><h4>' + this.t('career_no_data') + '</h4></div>';
+                container.innerHTML = '<div class="career-empty"><img src="icon-192.png?v=20261202" alt="MANASU Lab" style="width:48px;height:48px;object-fit:contain;opacity:0.4;margin-bottom:12px;"><h4>' + this.t('career_no_data') + '</h4></div>';
                 return;
             }
             const pctOf = ([k, v]) => v / ((this.getDomainInfo(k) || {}).max || 10);
@@ -6091,7 +6190,7 @@ async downloadPDF() {
     const btn = document.querySelector('#resultsView .btn-primary');
     const originalHTML = btn ? btn.innerHTML : '';
     if (btn) {
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + this.tm('Generating...', 'Menjana...') + '';
         btn.disabled = true;
     }
 
@@ -6526,11 +6625,11 @@ async downloadPDF() {
         link.href = finalCanvas.toDataURL('image/png', 1.0);
         link.click();
 
-        this.showToast('A4 Report downloaded successfully!', 'success');
+        this.showToast(this.tm('A4 Report downloaded successfully!', 'Laporan A4 berjaya dimuat turun!'), 'success');
 
     } catch (err) {
         console.error('Image generation failed', err);
-        this.showToast('Download failed. Please try again.', 'error');
+        this.showToast(this.tm('Download failed. Please try again.', 'Muat turun gagal. Sila cuba lagi.'), 'error');
     } finally {
         const overlay = document.getElementById('pdfGenOverlay');
         if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
@@ -6578,7 +6677,7 @@ refreshResultsView() {
                 });
             }
             const domainBarsEl = document.getElementById('domainBars');
-            if (domainBarsEl) domainBarsEl.innerHTML = barsHtml || '<p style="color:var(--text-muted); text-align:center;">No domain data</p>';
+            if (domainBarsEl) domainBarsEl.innerHTML = barsHtml || '<p style="color:var(--text-muted); text-align:center;">' + this.tm('No domain data', 'Tiada data domain') + '</p>';
 
             // Re-render domain details cards
             let detailsHtml = '';
@@ -6606,7 +6705,7 @@ refreshResultsView() {
                 });
             }
             const domainDetailsEl = document.getElementById('domainDetails');
-            if (domainDetailsEl) domainDetailsEl.innerHTML = detailsHtml || '<p style="color:var(--text-muted); text-align:center;">No detailed data</p>';
+            if (domainDetailsEl) domainDetailsEl.innerHTML = detailsHtml || '<p style="color:var(--text-muted); text-align:center;">' + this.tm('No detailed data', 'Tiada data terperinci') + '</p>';
 
             // Re-render counselor notes
             const counselorNotesEl = document.getElementById('counselorNotes');
@@ -6705,7 +6804,7 @@ refreshResultsView() {
             `;
         });
     }
-    document.getElementById('domainBars').innerHTML = barsHtml || '<p style="color:var(--text-muted); text-align:center;">No domain data</p>';
+    document.getElementById('domainBars').innerHTML = barsHtml || '<p style="color:var(--text-muted); text-align:center;">' + this.tm('No domain data', 'Tiada data domain') + '</p>';
     
     // Update domain details
     let detailsHtml = '';
@@ -6734,7 +6833,7 @@ refreshResultsView() {
             `;
         });
     }
-    document.getElementById('domainDetails').innerHTML = detailsHtml || '<p style="color:var(--text-muted); text-align:center;">No detailed data</p>';
+    document.getElementById('domainDetails').innerHTML = detailsHtml || '<p style="color:var(--text-muted); text-align:center;">' + this.tm('No detailed data', 'Tiada data terperinci') + '</p>';
     
        // Update notes
     document.getElementById('counselorNotes').innerHTML = this.getNotes(selected);
@@ -6785,7 +6884,7 @@ refreshResultsView() {
                 const uDoc = await window.fb.getDoc(window.fb.doc(this.db, 'users', userCredential.user.uid));
                 if (!uDoc.exists() || uDoc.data().role !== 'admin') {
                     await window.fb.signOut(this.auth);
-                    this.showToast('Access denied: Not an admin account.', 'error');
+                    this.showToast(this.tm('Access denied: Not an admin account.', 'Akses ditolak: Bukan akaun pentadbir.'), 'error');
                     btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> ' + this.t('btn_sign_in');
                     btn.disabled = false;
                     return;
@@ -6800,12 +6899,12 @@ refreshResultsView() {
                 };
             } catch (roleErr) {
                 console.warn('Role check failed');
-                this.showToast('Login failed: Unable to verify role.', 'error');
+                this.showToast(this.tm('Login failed: Unable to verify role.', 'Log masuk gagal: Tidak dapat mengesahkan peranan.'), 'error');
                 btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> ' + this.t('btn_sign_in');
                 btn.disabled = false;
                 return;
             }
-            /* Auth state uses Firebase only, not localStorage */
+            /* Auth state uses Cloud only, not localStorage */
             this.syncFromFirebase().catch(() => {}); // ⚡ start loading students immediately
             this.showSection('adminDashboard');
             this.showToast(this.t('toast_welcome_back'), 'success');
@@ -6815,12 +6914,12 @@ refreshResultsView() {
             btn.disabled = false;
             
         } catch (err) {
-            this.showToast('Login failed: ' + err.message, 'error');
+            this.showToast(this.tm('Login failed. Please check your email and password.', 'Log masuk gagal. Sila semak e-mel dan kata laluan anda.'), 'error');
             btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> ' + this.t('btn_sign_in');
             btn.disabled = false;
         }
     } else {
-        this.showToast('System not configured. Contact IT.', 'error');
+        this.showToast(this.tm('System not configured. Contact IT.', 'Sistem belum dikonfigurasi. Hubungi IT.'), 'error');
         btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> ' + this.t('btn_sign_in');
         btn.disabled = false;
     }
@@ -6849,13 +6948,13 @@ refreshResultsView() {
     localStorage.removeItem('manasu_lastTeacherClass');
     localStorage.removeItem('manasu_lastTeacherPage');
     
-    // ✅ Firebase-லிருந்து proper-ஆ sign out
+    // ✅ Cloud-லிருந்து proper-ஆ sign out
     if (this.firebaseReady && this.auth) {
         try {
             const { signOut } = window.fb;
             await signOut(this.auth);
         } catch (err) {
-            console.error('Firebase logout error');
+            console.error('Cloud logout error');
         }
     }
     
@@ -6964,7 +7063,7 @@ refreshResultsView() {
             
             if (filtered.length === 0) {
                 tbody.innerHTML = this._syncing
-                    ? '<tr><td colspan="6" style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> Loading students...</td></tr>'
+                    ? '<tr><td colspan="6" style="text-align:center; padding:40px; color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> ' + this.tm('Loading students...', 'Memuatkan murid...') + '</td></tr>'
                     : '<tr><td colspan="6" style="text-align:center; padding:40px; color:var(--text-muted);" data-i18n="empty_no_students">No students found</td></tr>';
                 return;
             }
@@ -6990,16 +7089,16 @@ refreshResultsView() {
             const s = this.students.find(st => st.id === studentId);
             if (!s) return;
             if (!s.parentPhone) {
-                this.showToast('No parent phone number set.', 'error');
+                this.showToast(this.tm('No parent phone number set.', 'Nombor telefon ibu bapa belum ditetapkan.'), 'error');
                 return;
             }
             if (!s.parentPin) {
-                this.showToast('PIN not set for this student.', 'error');
+                this.showToast(this.tm('PIN not set for this student.', 'PIN belum ditetapkan untuk murid ini.'), 'error');
                 return;
             }
             // If PIN is hashed (64 hex chars), cannot retrieve original
             if (s.parentPin.length >= 32 && /^[a-f0-9]+$/.test(s.parentPin)) {
-                this.showToast('PIN is encrypted. Edit student to set a new PIN and share immediately.', 'error');
+                this.showToast(this.tm('PIN is encrypted. Edit student to set a new PIN and share immediately.', 'PIN disulitkan. Edit murid untuk menetapkan PIN baharu dan kongsi serta-merta.'), 'error');
                 return;
             }
             const phone = s.parentPhone.replace(/\D/g, '');
@@ -7025,7 +7124,7 @@ refreshResultsView() {
             const s = this.pinShareStudent;
             const phone = s.parentPhone ? s.parentPhone.replace(/\D/g, '') : '';
             if (!phone) {
-                this.showToast('No parent phone number set.', 'error');
+                this.showToast(this.tm('No parent phone number set.', 'Nombor telefon ibu bapa belum ditetapkan.'), 'error');
                 return;
             }
             const msg = `Hi Parent,\n\nYour child *${s.name}* (${s.class}) result is ready.\n\nMyKid: *${s.icNumber}*\nPIN: *${this.pinShareValue}*\n\nPlease keep this confidential.\n\nLogin: ${window.location.origin}${window.location.pathname}`;
@@ -7163,7 +7262,7 @@ refreshResultsView() {
             );
             
             if (filtered.length === 0) {
-                dropdown.innerHTML = '<div class="qr-dropdown-empty">No students found</div>';
+                dropdown.innerHTML = '<div class="qr-dropdown-empty">' + this.tm('No students found', 'Tiada murid ditemui') + '</div>';
             } else {
                 dropdown.innerHTML = filtered.map(s => `
                     <div class="qr-dropdown-item" onclick="app.selectQRStudent('${this.sanitizeHTML(s.id)}', '${this.sanitizeHTML(s.name).replace(/'/g, "\\'")}', '${this.sanitizeHTML(s.icNumber)}')">
@@ -7688,7 +7787,7 @@ refreshResultsView() {
                   '<div style="overflow-x:auto;">' +
                   '<div id="reportPaper" class="rp-paper">' +
                     '<div class="rp-head">' +
-                      '<img src="icon-192.png" alt="" class="rp-logo">' +
+                      '<img src="icon-192.png?v=20261202" alt="" class="rp-logo">' +
                       '<div style="flex:1;"><div class="rp-title">' + esc(R('title')) + '</div><div class="rp-sub">' + esc(R('school')) + '</div></div>' +
                       '<div class="rp-sub" style="text-align:right;">' + R('generated') + '<br><strong class="rp-strong">' + new Date().toLocaleString('en-GB') + '</strong></div>' +
                     '</div>' +
@@ -7953,7 +8052,7 @@ refreshResultsView() {
             const sevBars = ['severe', 'moderate', 'mild', 'normal'].map(k => bar(esc(this._sevLabel(k)), st.sev[k] + ' (' + Math.round(st.sev[k] / st.total * 100) + '%)', st.sev[k] / st.total * 100, SEV[k].css)).join('');
             const domHtml = st.sets.map(g => '<div style="font-weight:700; font-size:13px; margin-bottom:9px; color:#0d9488;">' + R('dom_avg') + (st.sets.length > 1 ? ' — ' + esc(this._rt('set_' + g.set)) + ' (' + g.count + ')' : '') + '</div>' + g.items.map(it => bar(esc(it.name), it.avg.toFixed(1) + ' / ' + it.max, it.avg / it.max * 100, '#0d9488')).join('')).join('<div style="height:10px;"></div>');
 
-            const logoSrc = (await this._cleanPdfLogo()) || 'icon-192.png';
+            const logoSrc = (await this._cleanPdfLogo()) || 'icon-192.png?v=20261202';
             const headerHtml = (small) =>
                 '<div style="display:flex; align-items:center; gap:12px; border-bottom:3px solid #0d9488; padding-bottom:' + (small ? '8' : '12') + 'px; margin-bottom:' + (small ? '12' : '14') + 'px;">' +
                   '<img src="' + logoSrc + '" alt="" style="width:' + (small ? '34' : '48') + 'px; height:' + (small ? '34' : '48') + 'px; object-fit:contain;">' +
@@ -8121,7 +8220,7 @@ refreshResultsView() {
                     res(c.toDataURL('image/png'));
                 } catch (e) { res(null); } };
                 im.onerror = () => res(null);
-                im.src = 'icon-192.png';
+                im.src = 'icon-192.png?v=20261202';
             });
         },
         _noteImage(label, text, widthMm) {
@@ -8394,7 +8493,7 @@ refreshResultsView() {
                 if (!this._qrLangTouched) this.qrLang = (this.currentLang === 'ms') ? 'ms' : 'en';
                 this._syncQRLangButtons();
                 const container = document.getElementById('qrResult');
-                container.innerHTML = '<div style="text-align:center; padding:20px;"><i class="fas fa-spinner fa-spin" style="font-size:2rem; color:var(--healing-teal);"></i><p style="margin-top:10px; color:var(--text-muted);">Generating QR...</p></div>';
+                container.innerHTML = '<div style="text-align:center; padding:20px;"><i class="fas fa-spinner fa-spin" style="font-size:2rem; color:var(--healing-teal);"></i><p style="margin-top:10px; color:var(--text-muted);">' + this.tm('Generating QR...', 'Menjana QR...') + '</p></div>';
 
                 // Generate QR in hidden container
                 const qrBox = document.createElement('div');
@@ -8421,7 +8520,7 @@ refreshResultsView() {
                         if (qrBox.parentNode) qrBox.parentNode.removeChild(qrBox);
                     } catch (err) {
                         console.error('QR render failed');
-                        container.innerHTML = '<p style="color:var(--danger); text-align:center;">Failed to generate QR. Please try again.</p>';
+                        container.innerHTML = '<p style="color:var(--danger); text-align:center;">' + this.tm('Failed to generate QR. Please try again.', 'Gagal menjana QR. Sila cuba lagi.') + '</p>';
                         this.showToast(this.t('toast_qr_failed'), 'error');
                     }
                 }, 500);
@@ -8439,7 +8538,7 @@ refreshResultsView() {
                 const logoImg = new Image();
                 logoImg.onload = () => this.renderPremiumCard(student, container, qrCanvas, logoImg);
                 logoImg.onerror = () => this.renderPremiumCard(student, container, qrCanvas, null);
-                logoImg.src = 'icon-192.png';
+                logoImg.src = 'icon-192.png?v=20261202';
             });
         },
 
@@ -8627,7 +8726,7 @@ refreshResultsView() {
     
     // ✅ FIX: Call localStorage save, NOT recursive this.saveSettings()
     localStorage.setItem('manasu_settings', JSON.stringify(this.settings));
-    this.showToast('Settings saved!', 'success');
+    this.showToast(this.tm('Settings saved!', 'Tetapan disimpan!'), 'success');
 },
         backupData() {
             const data = { students: this.students, assessments: this.assessments, settings: this.settings, exportedAt: new Date().toISOString() };
@@ -8772,7 +8871,7 @@ refreshResultsView() {
         },
 
         // ═══════════════════════════════════════════════════════════════
-        // FIREBASE CLOUD SYNC (Multi-device QR support)
+        // CLOUD CLOUD SYNC (Multi-device QR support)
         // ═══════════════════════════════════════════════════════════════
         syncFromFirebase() {
             if (!this.firebaseReady || !this.db) return Promise.resolve();
@@ -8846,7 +8945,7 @@ refreshResultsView() {
                 // Re-check QR params after real data loaded
                 this.checkUrlParams();
             } catch(e) {
-                console.error('Firebase sync error');
+                console.error('Cloud sync error');
                 console.warn('Cloud sync failed, using local data');
             } finally {
                 this._syncing = false;
@@ -8857,7 +8956,7 @@ refreshResultsView() {
                 const { doc, setDoc } = window.fb;
                 // ✅ Use existing student.id (STU_...) as document ID
                 await setDoc(doc(this.db, 'students', student.id), student);
-            } catch(e) { console.error('Firebase save student failed'); }
+            } catch(e) { console.error('Cloud save student failed'); }
         },
         // ===== MyKid → studentId INDEX (for older students with STU_xxx doc IDs) =====
         async saveStudentIndexToFirebase(student) {
@@ -8903,8 +9002,8 @@ refreshResultsView() {
                 await setDoc(doc(this.db, 'students', studentDocId, 'assessments', assessment.id), assessment);
                 // 2. Top-level mirror — admin dashboard sync path
                 await setDoc(doc(this.db, 'assessments', assessment.id), assessment);
-            } catch(e) { console.error('Firebase save assessment failed');
-                this.showToast('Assessment cloud save failed!', 'error');
+            } catch(e) { console.error('Cloud save assessment failed');
+                this.showToast(this.tm('Assessment cloud save failed!', 'Simpanan awan penilaian gagal!'), 'error');
             }
         },
 
@@ -8928,7 +9027,7 @@ refreshResultsView() {
             } catch (e) {
                 console.error('assessments backfill failed:', e);
                 if (e && e.code === 'permission-denied') {
-                    this.showToast('⚠️ BACKFILL BLOCKED! Rules-la students/{myKid}/assessments write rule illa — parent portal work aagaathu. Rules update pannunga!', 'error');
+                    this.showToast(this.tm('⚠️ Backfill blocked. The students/{myKid}/assessments write rule is missing, so the parent portal cannot work. Please update the rules.', '⚠️ Isian semula disekat. Peraturan tulis students/{myKid}/assessments tiada, jadi portal ibu bapa tidak berfungsi. Sila kemas kini peraturan.'), 'error');
                 }
             }
         },
@@ -8938,7 +9037,7 @@ refreshResultsView() {
             try {
                 const { doc, deleteDoc } = window.fb;
                 await deleteDoc(doc(this.db, 'students', id));
-            } catch(e) { console.error('Firebase delete student failed'); }
+            } catch(e) { console.error('Cloud delete student failed'); }
         },
 
         async deleteAssessmentFromFirebase(id) {
@@ -8953,7 +9052,7 @@ refreshResultsView() {
                 }
                 // Also remove top-level mirror
                 await deleteDoc(doc(this.db, 'assessments', id));
-            } catch(e) { console.error('Firebase delete assessment failed'); }
+            } catch(e) { console.error('Cloud delete assessment failed'); }
         },
 
         // ═══════════════════════════════════════════════════════════════
@@ -8965,7 +9064,7 @@ refreshResultsView() {
         },
         saveStemMissions() { /* SECURITY: No localStorage persistence */ },
 
-        // ===== STEM MISSION CLOUD SYNC (Firebase) =====
+        // ===== STEM MISSION CLOUD SYNC (Cloud) =====
         async saveStemMissionToFirebase(mission) {
             if (!this.firebaseReady || !this.db || !mission) return false;
             try {
@@ -9172,7 +9271,7 @@ refreshResultsView() {
             boxes.forEach(b => { b.checked = !all; });
         },
         // Admin panel has EN / MS only → tm(english, malay)
-        tm(en, ms) { return this.currentLang === 'ms' ? ms : en; },
+        tm(en, ms, ta) { return this.currentLang === 'ms' ? ms : (this.currentLang === 'ta' && ta ? ta : en); },
         searchMissionStudents() {
             const q = (document.getElementById('missionStudentSearch').value || '').toLowerCase().trim();
             const qd = q.replace(/[-\s]/g, '');
@@ -9262,6 +9361,7 @@ refreshResultsView() {
             }
             // Only YouTube / Vimeo can play inside the page (CSP). Facebook, Drive, Dropbox etc. open in their own tab.
             if (!resource.embedUrl) { window.open(resource.url, '_blank', 'noopener,noreferrer'); return; }
+            this._openRes = { missionId: missionId, idx: idx };
             const modal = document.getElementById('stemResourceModal');
             const title = document.getElementById('stemResourceModalTitle');
             const platform = document.getElementById('stemResourcePlatform');
@@ -9278,14 +9378,14 @@ refreshResultsView() {
                     <div style="background:#0f172a; border-radius:18px; overflow:hidden; box-shadow:0 16px 40px rgba(15,23,42,0.18);">
                         <div style="display:flex; align-items:center; gap:10px; padding:12px 16px; color:#fff; font-size:0.85rem; font-weight:600;">
                             <i class="fab ${resource.icon}" style="font-size:1.2rem; color:#f87171;"></i>
-                            <span>${this.tm('Watch and learn', 'Tonton dan belajar')}</span>
-                            <span style="margin-left:auto; font-size:0.72rem; opacity:0.7;">${this.tm('Video preview', 'Pratonton video')}</span>
+                            <span data-i18n="res_watch">${this.t('res_watch')}</span>
+                            <span data-i18n="res_video_preview" style="margin-left:auto; font-size:0.72rem; opacity:0.7;">${this.t('res_video_preview')}</span>
                         </div>
                         <div style="position:relative; width:100%; padding-top:56.25%; background:#020617;">
                             <iframe src="${this.sanitizeHTML(resource.embedUrl)}" title="${this.sanitizeHTML(resource.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position:absolute; inset:0; width:100%; height:100%; border:0;"></iframe>
                         </div>
                     </div>
-                    <p style="margin:12px 2px 0; color:var(--text-secondary); font-size:0.85rem; line-height:1.6;"><i class="fas fa-info-circle" style="color:#8b5cf6;"></i> Watch the video here. When you finish, close this window and continue your STEM mission.</p>
+                    <p style="margin:12px 2px 0; color:var(--text-secondary); font-size:0.85rem; line-height:1.6;"><i class="fas fa-info-circle" style="color:#8b5cf6;"></i> <span data-i18n="res_hint_video">${this.t('res_hint_video')}</span></p>
                 `;
             } else {
                 preview.innerHTML = `
@@ -9303,6 +9403,7 @@ refreshResultsView() {
         },
 
         closeStemResource() {
+            this._openRes = null;
             const modal = document.getElementById('stemResourceModal');
             const preview = document.getElementById('stemResourcePreview');
             if (preview) preview.innerHTML = '';
@@ -9431,7 +9532,7 @@ refreshResultsView() {
                 if (f.url) this._forceDownload(f.url, f.name);
                 else this._downloadBase64File(f);
             }, i * 450));
-            this.showToast(attached.length + ' attached files downloading...', 'success');
+            this.showToast(attached.length + this.tm(' attached files downloading...', ' fail dilampirkan sedang dimuat turun...'), 'success');
         },
 
         downloadMissionFileAt(missionId, fileIndex) {
@@ -9518,13 +9619,13 @@ refreshResultsView() {
             const now = Date.now();
             if (this.pinLockUntil[cleanIc] && now < this.pinLockUntil[cleanIc]) {
                 const mins = Math.ceil((this.pinLockUntil[cleanIc] - now) / 60000);
-                this.showToast(`Too many failed attempts. Try again in ${mins} minute(s).`, 'error');
+                this.showToast((this.tm('Too many failed attempts. Try again in ', 'Terlalu banyak percubaan gagal. Cuba lagi dalam ') + mins + this.tm(' minute(s).', ' minit.')), 'error');
                 return;
             }
 
             const btn = document.querySelector('#stemMission .btn');
             const originalText = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + this.tm('Verifying...', 'Mengesahkan...') + '';
             btn.disabled = true;
 
             try {
@@ -9599,7 +9700,7 @@ refreshResultsView() {
                         this.showToast(this.tm('Too many failed attempts. Locked for 30 minutes.', 'Terlalu banyak percubaan gagal. Dikunci selama 30 minit.'), 'error');
                     } else {
                         const remaining = 3 - this.pinAttempts[cleanIc];
-                        this.showToast(`Invalid PIN. ${remaining} attempt(s) remaining.`, 'error');
+                        this.showToast((this.tm('Invalid PIN. ', 'PIN tidak sah. ') + remaining + this.tm(' attempt(s) remaining.', ' percubaan berbaki.')), 'error');
                     }
                     btn.innerHTML = originalText;
                     btn.disabled = false;
@@ -9780,7 +9881,7 @@ refreshResultsView() {
             // Size check — ellaa files-ayum munadiye verify pannu
             const tooBig = files.find(f => f.size > CLOUDINARY_MAX_SIZE);
             if (tooBig) {
-                this.showToast('"' + tooBig.name + '" too large! Max 10MB per file.', 'error');
+                this.showToast('"' + tooBig.name + '" ' + this.tm('too large! Max 10MB per file.', 'terlalu besar! Maksimum 10MB setiap fail.'), 'error');
                 return;
             }
             if (!this._missionFiles) this._missionFiles = [];
@@ -9877,9 +9978,9 @@ refreshResultsView() {
         },
         async saveStemMission(e) {
             e.preventDefault();
-            // ✅ Firebase connected check — illa na cloud save panna mudiyaathu
+            // ✅ Cloud connected check — illa na cloud save panna mudiyaathu
             if (!this.firebaseReady || !this.db) {
-                this.showToast(this.tm('Firebase not connected. Please check internet and log in again.', 'Firebase tidak bersambung. Sila semak internet dan log masuk semula.'), 'error');
+                this.showToast(this.tm('Cloud server not connected. Please check internet and log in again.', 'Pelayan awan tidak bersambung. Sila semak internet dan log masuk semula.'), 'error');
                 return;
             }
             const id = document.getElementById('stemMissionEditId').value;
@@ -10025,7 +10126,7 @@ refreshResultsView() {
 
     // ═══════════════════════════════════════════════════════════════
     // 🔒 MANASU Lab VAULT SECURITY LAYER
-    // Student data readable ONLY by that student's own Firebase Auth
+    // Student data readable ONLY by that student's own Cloud Auth
     // account (MyKid+PIN login). PIN never stored in Firestore.
     // ═══════════════════════════════════════════════════════════════
     const Vault = {
@@ -10100,7 +10201,7 @@ refreshResultsView() {
                 this.pinAttempts[cleanIc] = 0;
                 this.showToast(this.tm('Too many failed attempts. Locked for 30 minutes.', 'Terlalu banyak percubaan gagal. Dikunci selama 30 minit.'), 'error');
             } else {
-                this.showToast('Invalid PIN. ' + (3 - this.pinAttempts[cleanIc]) + ' attempt(s) remaining.', 'error');
+                this.showToast(this.tm('Invalid PIN. ', 'PIN tidak sah. ') + (3 - this.pinAttempts[cleanIc]) + this.tm(' attempt(s) remaining.', ' percubaan berbaki.'), 'error');
             }
         } finally {
             btn.innerHTML = originalText;
@@ -10134,7 +10235,7 @@ refreshResultsView() {
             this.renderStemMissionView();
             this.showSection('stemMissionView');
         } catch (e) {
-            this.showToast('Invalid PIN. Please try again.', 'error');
+            this.showToast(this.tm('Invalid PIN. Please try again.', 'PIN tidak sah. Sila cuba lagi.'), 'error');
         } finally {
             btn.innerHTML = originalText;
             btn.disabled = false;
@@ -10328,7 +10429,7 @@ refreshResultsView() {
             parentName: document.getElementById('stuParent').value,
             parentPhone: document.getElementById('stuPhone').value
         };
-        if (!this.firebaseReady || !this.db) { this.showToast('Firebase not connected.', 'error'); return; }
+        if (!this.firebaseReady || !this.db) { this.showToast(this.tm('Cloud server not connected.', 'Pelayan awan tidak bersambung.'), 'error'); return; }
         const { doc, setDoc, getDoc } = window.fb;
         if (id) {
             const idx = this.students.findIndex(s => s.id === id);
@@ -10423,15 +10524,15 @@ refreshResultsView() {
                             await app.VaultMigrateLegacy(student, uid2);
                         }
                         autoDone = true;
-                        this.showToast('Old parent user auto-deleted & new PIN set ✓', 'success');
+                        this.showToast(this.tm('Old parent user auto-deleted & new PIN set ✓', 'Pengguna ibu bapa lama dipadam automatik & PIN baharu ditetapkan ✓'), 'success');
                         return uid2;
                     }
                 } catch (fnErr) {
                     console.warn('[VAULT] auto-delete unavailable (deploy deleteParentUser function?):', fnErr && fnErr.code ? fnErr.code : fnErr);
                 }
                 if (!autoDone) {
-                    console.warn('[VAULT] Auth exists for', student.icNumber, '— to reset PIN: Firebase Console → Authentication → delete that user, then save student again with new PIN.');
-                    this.showToast('PIN reset: delete the parent user in Firebase Console → Auth, then save again.', 'error');
+                    console.warn('[VAULT] Auth exists for', student.icNumber, '— to reset PIN: Cloud Console → Authentication → delete that user, then save student again with new PIN.');
+                    this.showToast(this.tm('PIN reset: delete the parent user in the cloud console (Authentication), then save again.', 'Tetapan semula PIN: padam pengguna ibu bapa dalam konsol awan (Authentication), kemudian simpan semula.'), 'error');
                 }
             } else {
                 console.error('[VAULT] auth ensure failed', e);
@@ -10502,7 +10603,7 @@ refreshResultsView() {
             await setDoc(doc(this.db, 'assessments', assessment.id), assessment);
         } catch (e) {
             console.error('Assessment save failed', e);
-            this.showToast('Assessment cloud save failed!', 'error');
+            this.showToast(this.tm('Assessment cloud save failed!', 'Simpanan awan penilaian gagal!'), 'error');
         }
     };
 
@@ -10517,7 +10618,7 @@ refreshResultsView() {
                 createdAt: student.createdAt || new Date().toISOString(),
                 updatedAt: new Date().toISOString()
             });
-        } catch (e) { console.error('Firebase save student failed'); }
+        } catch (e) { console.error('Cloud save student failed'); }
     };
 
     // ── Replaced: no more studentIndex / subcollection backfills ──
@@ -10620,7 +10721,7 @@ refreshResultsView() {
                 if (priv.exists()) { s.parentPhone = priv.data().parentPhone || ''; s.parentName = priv.data().parentName || ''; }
             } catch (e) { }
         }
-        if (!s.parentPhone) { this.showToast('No parent phone number set.', 'error'); return; }
+        if (!s.parentPhone) { this.showToast(this.tm('No parent phone number set.', 'Nombor telefon ibu bapa belum ditetapkan.'), 'error'); return; }
         const msg = 'Hi Parent, your child *' + s.name + '* (' + s.class + ') MANASU Lab account is ready.\n\nMyKid: *' + s.icNumber + '*\n4-digit PIN: please collect from the school office (counselor).\n\nLogin: ' + location.origin + location.pathname;
         window.open('https://wa.me/' + s.parentPhone.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank');
     };
@@ -10793,7 +10894,7 @@ refreshResultsView() {
     app.purgeBin = async function(binId) {
         if (!confirm(this.tm('Delete this item forever? This cannot be undone.', 'Padam item ini selamanya? Tindakan ini tidak boleh dibatalkan.'))) return;
         try { const { doc, deleteDoc } = window.fb; await deleteDoc(doc(this.db, 'recycleBin', binId)); this.renderBin(); }
-        catch (e) { this.showToast('Could not delete.', 'error'); }
+        catch (e) { this.showToast(this.tm('Could not delete.', 'Tidak dapat dipadam.'), 'error'); }
     };
 
     app.emptyBin = async function() {
@@ -10822,7 +10923,7 @@ refreshResultsView() {
             if (u.indexOf('blob:') === 0) r.unregister();
         })).catch(() => {});
         navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
-            .then(reg => { reg.update(); setInterval(() => reg.update(), 60000); })
+            .then(reg => { reg.update(); setInterval(() => reg.update(), 30000); })
             .catch(() => {});
         navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && once('manasu_sw_reload', 20000)) location.reload(); });
     }
@@ -10857,7 +10958,7 @@ refreshResultsView() {
         if (busy || document.hidden || navigator.onLine === false) return;
         busy = true;
         try {
-            const r = await fetch(location.pathname + '?_v=' + Date.now(), { cache: 'no-store' });
+            const r = await fetch(location.pathname + '?_v=' + Date.now(), { cache: 'reload', headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' } });
             if (!r.ok) return;
             const tk = await token(r, await r.text());
             const prev = localStorage.getItem(KEY);
@@ -10865,11 +10966,12 @@ refreshResultsView() {
             if (prev && prev !== tk) applyUpdate();
         } catch (e) { } finally { busy = false; }
     }
-    window.addEventListener('load', () => setTimeout(check, 1500));
+    window.addEventListener('load', () => setTimeout(check, 800));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
     window.addEventListener('online', check);
     window.addEventListener('pageshow', e => { if (e.persisted) check(); }); // back/forward cache
-    setInterval(check, 60000);
+    setInterval(check, 30000);
+    window.addEventListener('focus', check);
 })();
 </script>
 
@@ -10878,7 +10980,7 @@ refreshResultsView() {
     <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:600px; margin:0 auto;">
         <div style="display:flex; align-items:center; gap:12px;">
             <div style="width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-                <img src="icon-192.png" alt="MANASU Lab" style="width:100%; height:100%; object-fit:contain; border-radius:10px;">
+                <img src="icon-192.png?v=20261202" alt="MANASU Lab" style="width:100%; height:100%; object-fit:contain; border-radius:10px;">
             </div>
             <div style="font-size:0.9rem; color:var(--text-primary);">
                 <strong>Install MANASU Lab</strong><br>
