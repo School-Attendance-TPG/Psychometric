@@ -2393,6 +2393,139 @@ body.dark-mode #stemIcInput:focus, body.dark-mode #stemPinInput:focus {
     .career-insight-box p { font-size: 0.86rem; }
 }
 
+
+/* ═════════ v6 PATCHES ═════════ */
+
+/* 2 · Scrollbars follow the theme (dark mode no longer shows a white bar) */
+:root { color-scheme: light; --sb-thumb: rgba(15,23,42,0.28); --sb-track: transparent; }
+:root:has(body.dark-mode), html.dark-mode { color-scheme: dark; --sb-thumb: rgba(148,163,184,0.38); --sb-track: transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--sb-thumb) var(--sb-track); }
+html.dark-mode, :root:has(body.dark-mode) { background: #0b1220; }
+
+/* 1 · Assessment History — clear, high-contrast cards */
+.timeline { padding-left: 28px; }
+.timeline .hist-item {
+    --hist-bg: #ffffff; --hist-line: rgba(15,23,42,0.09);
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px; margin-bottom: 12px; cursor: pointer;
+    background: var(--hist-bg); border: 1.5px solid var(--hist-line); border-radius: 18px;
+    box-shadow: 0 6px 18px -12px rgba(15,23,42,0.35);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+body.dark-mode .timeline .hist-item { --hist-bg: #1e293b; --hist-line: rgba(148,163,184,0.20); }
+.timeline .hist-item::before { left: -25px; top: 50%; margin-top: -6px; background: #cbd5e1; border: 2px solid var(--hist-bg, #fff); box-shadow: 0 0 0 2px #cbd5e1; }
+.timeline .hist-item.is-active::before { background: var(--healing-teal); box-shadow: 0 0 0 3px rgba(13,148,136,0.30); }
+.timeline .hist-item:hover { transform: translateY(-2px); border-color: rgba(13,148,136,0.55); box-shadow: 0 14px 28px -14px rgba(13,148,136,0.55); }
+.timeline .hist-item:focus-visible { outline: 3px solid rgba(13,148,136,0.45); outline-offset: 2px; }
+.timeline .hist-item.is-active {
+    border-color: var(--healing-teal);
+    background: linear-gradient(135deg, rgba(13,148,136,0.12), rgba(13,148,136,0.03)), var(--hist-bg);
+    box-shadow: 0 14px 30px -16px rgba(13,148,136,0.65);
+}
+.hist-score {
+    --p: 0; --ring: #10b981; position: relative; flex: none;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: conic-gradient(var(--ring) calc(var(--p) * 1%), rgba(148,163,184,0.28) 0);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+}
+.hist-score::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--hist-bg); }
+.hist-score b, .hist-score small { position: relative; z-index: 1; }
+.hist-score b { font-size: 1rem; font-weight: 800; color: var(--text-primary); }
+.hist-score small { font-size: 0.55rem; font-weight: 600; color: var(--text-secondary); margin-top: 2px; }
+.hist-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.hist-title { font-size: 0.98rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.hist-date { font-size: 0.82rem; font-weight: 500; color: var(--text-secondary); }
+.hist-date i { color: var(--healing-teal); margin-right: 4px; }
+.hist-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.hist-status { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+.hist-status.ok i { color: #10b981; } .hist-status.wait i { color: #f59e0b; }
+.hist-tag.cur { font-size: 0.66rem; font-weight: 700; letter-spacing: .04em; padding: 3px 10px; border-radius: 999px; background: var(--healing-teal); color: #fff; text-transform: uppercase; }
+.hist-go { flex: none; display: flex; align-items: center; gap: 8px; color: var(--healing-teal); font-size: 0.78rem; font-weight: 700; }
+.hist-go i { width: 30px; height: 30px; border-radius: 50%; background: rgba(13,148,136,0.12); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; }
+.hist-item.is-active .hist-view { display: none; }
+.hist-item.is-active .hist-go i { background: var(--healing-teal); color: #fff; }
+@media (max-width: 640px) {
+    .timeline { padding-left: 22px; }
+    .timeline .hist-item { padding: 12px; gap: 12px; border-radius: 16px; }
+    .timeline .hist-item::before { left: -21px; }
+    .hist-score { width: 52px; height: 52px; }
+    .hist-view { display: none; }
+}
+
+/* 4 · Custom dropdown + calendar (matches the site design) */
+.dd-wrap { position: relative; width: 100%; }
+.filter-box i { z-index: 2; pointer-events: none; }
+.dd-native { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; min-height: 0 !important; opacity: 0; pointer-events: none; }
+.dd-trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; font-family: inherit; font-weight: 500; color: var(--text-primary); }
+.dd-trigger .dd-ico { color: var(--dd-accent, var(--healing-teal)); font-size: 0.95rem; flex: none; }
+.dd-label { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-label.is-ph { color: var(--text-muted); font-weight: 400; }
+.dd-caret { font-size: 0.72rem; color: var(--text-muted); transition: transform .2s ease, color .2s ease; flex: none; }
+.dd-trigger.open .dd-caret { transform: rotate(180deg); color: var(--dd-accent, var(--healing-teal)); }
+.dd-trigger.open, .dd-trigger:focus-visible { outline: none; border-color: var(--dd-accent, var(--healing-teal)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--dd-accent, var(--healing-teal)) 15%, transparent); }
+.dd-trigger:disabled { opacity: .55; cursor: not-allowed; }
+.dd-pop {
+    position: fixed; z-index: 100000; box-sizing: border-box; padding: 6px; overflow: auto; max-height: min(320px, 60vh);
+    background: #ffffff; border: 1px solid rgba(15,23,42,0.08); border-radius: 18px;
+    box-shadow: 0 28px 56px -14px rgba(15,23,42,0.30), 0 4px 14px rgba(15,23,42,0.08);
+    opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top center; transition: opacity .15s ease, transform .15s ease;
+    --dd-accent: var(--healing-teal);
+}
+.dd-pop.up { transform-origin: bottom center; transform: translateY(6px) scale(.98); }
+.dd-pop.show { opacity: 1; transform: none; }
+body.dark-mode .dd-pop { background: #1e293b; border-color: rgba(148,163,184,0.20); box-shadow: 0 28px 56px -14px rgba(0,0,0,0.65); }
+.dd-opt { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; cursor: pointer; font-size: 0.92rem; font-weight: 500; color: var(--text-primary); transition: background .12s ease; }
+.dd-opt:hover, .dd-opt.hl { background: color-mix(in srgb, var(--dd-accent) 10%, transparent); }
+.dd-opt.sel { color: var(--dd-accent); font-weight: 700; background: color-mix(in srgb, var(--dd-accent) 14%, transparent); }
+.dd-opt span { flex: 1; min-width: 0; }
+.dd-opt .dd-check { font-size: 0.74rem; opacity: 0; } .dd-opt.sel .dd-check { opacity: 1; }
+.dd-opt.ph { color: var(--text-muted); font-weight: 400; }
+.dd-opt.dis { opacity: .4; pointer-events: none; }
+.dd-cal { width: 312px; max-width: calc(100vw - 16px); padding: 12px; }
+.dd-cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.dd-cal-title { flex: 1; border: 0; background: none; font: inherit; font-weight: 700; font-size: 0.95rem; color: var(--text-primary); padding: 8px; border-radius: 10px; cursor: pointer; }
+.dd-cal-title:hover { background: color-mix(in srgb, var(--dd-accent) 10%, transparent); }
+.dd-cal-nav { width: 34px; height: 34px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--dd-accent) 10%, transparent); color: var(--dd-accent); cursor: pointer; font-size: 0.8rem; }
+.dd-cal-nav:hover { background: var(--dd-accent); color: #fff; }
+.dd-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.dd-cal-grid.big { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dd-wd { text-align: center; font-size: 0.7rem; font-weight: 700; letter-spacing: .04em; color: var(--text-muted); padding: 6px 0; }
+.dd-day { aspect-ratio: 1; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 0.86rem; font-weight: 500; color: var(--text-primary); cursor: pointer; }
+.dd-day:hover { background: color-mix(in srgb, var(--dd-accent) 12%, transparent); }
+.dd-day.out { color: var(--text-muted); opacity: .55; }
+.dd-day.today { box-shadow: inset 0 0 0 1.5px var(--dd-accent); }
+.dd-day.sel { background: var(--dd-accent); color: #fff; font-weight: 700; box-shadow: 0 6px 14px -6px var(--dd-accent); }
+.dd-day.dis { opacity: .3; pointer-events: none; }
+.dd-cal-grid.big .dd-day { aspect-ratio: auto; padding: 12px 4px; }
+.dd-cal-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(148,163,184,0.25); }
+.dd-cal-foot button { border: 0; background: none; font: inherit; font-weight: 700; font-size: 0.82rem; color: var(--dd-accent); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.dd-cal-foot button:hover { background: color-mix(in srgb, var(--dd-accent) 10%, transparent); }
+
+/* 6 · STEM Mission upload form → purple */
+#stemMissionModal { --dd-accent: #8b5cf6; }
+.btn-purple { background: linear-gradient(135deg, #7c3aed, #8b5cf6); color: #fff; box-shadow: 0 4px 20px rgba(139,92,246,0.35); }
+.btn-purple:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(139,92,246,0.55); }
+#stemMissionModal .input-premium:focus, #stemMissionModal input:focus, #stemMissionModal textarea:focus { border-color: #8b5cf6; box-shadow: 0 0 0 4px rgba(139,92,246,0.14); }
+#missionFileDropZone { border: 2px dashed #a78bfa; background: linear-gradient(135deg, rgba(139,92,246,0.07), rgba(167,139,250,0.03)); border-radius: 20px; padding: 30px 20px; }
+#missionFileDropZone:hover, #missionFileDropZone.dragover { background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(167,139,250,0.07)); border-color: #8b5cf6; box-shadow: 0 12px 30px rgba(139,92,246,0.25); }
+#missionFileDropZone .file-upload-icon { width: 60px; height: 60px; background: linear-gradient(135deg, #7c3aed, #a78bfa); box-shadow: 0 10px 22px rgba(139,92,246,0.45); transition: transform .25s ease; }
+#missionFileDropZone:hover .file-upload-icon, #missionFileDropZone.dragover .file-upload-icon { transform: translateY(-4px) scale(1.06); }
+#missionFileDropZone .file-upload-title { color: #6d28d9; }
+body.dark-mode #missionFileDropZone .file-upload-title { color: #c4b5fd; }
+#missionFileDropZone .file-upload-hint { color: var(--text-secondary); }
+#stemMissionModal .mission-files-count { background: #8b5cf6; }
+#stemMissionModal .mission-file-chip { border-left-color: #8b5cf6; }
+#stemMissionModal .mission-file-ic { background: rgba(139,92,246,0.12); color: #8b5cf6; }
+
+
+/* dark-mode readable severity badges (history cards + tables) */
+body.dark-mode .severity-badge.sev-normal { color: #6ee7b7 !important; background: rgba(16,185,129,0.16) !important; }
+body.dark-mode .severity-badge.sev-mild { color: #fcd34d !important; background: rgba(245,158,11,0.16) !important; }
+body.dark-mode .severity-badge.sev-moderate { color: #fdba74 !important; background: rgba(249,115,22,0.18) !important; }
+body.dark-mode .severity-badge.sev-severe { color: #fca5a5 !important; background: rgba(239,68,68,0.20) !important; }
+
+#stemMissionModal .btn-primary { background: linear-gradient(135deg, #7c3aed, #8b5cf6); box-shadow: 0 4px 14px rgba(139,92,246,0.35); color: #fff; }
+#stemMissionModal .btn-outline:hover { border-color: #8b5cf6; color: #8b5cf6; background: rgba(139,92,246,0.08); }
 </style>
 <base target="_blank">
 <base target="_blank">
@@ -3215,7 +3348,7 @@ body.dark-mode #stemIcInput:focus, body.dark-mode #stemPinInput:focus {
                         <textarea id="assNotesMs" class="input-premium" placeholder="Tulis cadangan dalam Bahasa Malaysia..." style="min-height:80px;"></textarea>
                     </div>
                     
-                    <div>
+                    <div style="display:none;" aria-hidden="true">
                         <label style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px; display:block;" data-i18n="label_tamil">
                             <i class="fas fa-language" style="margin-right:6px; color:var(--malaysia-red);"></i>Tamil (தமிழ்)
                         </label>
@@ -3373,7 +3506,7 @@ body.dark-mode #stemIcInput:focus, body.dark-mode #stemPinInput:focus {
                 </div>
                 <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:24px;">
                     <button type="button" class="btn btn-outline" onclick="app.closeStemMissionModal()" data-i18n="btn_cancel">Cancel</button>
-                    <button type="submit" class="btn btn-teal"><i class="fas fa-save"></i> <span data-i18n="btn_publish_mission">Publish Mission</span></button>
+                    <button type="submit" class="btn btn-purple"><i class="fas fa-save"></i> <span data-i18n="btn_publish_mission">Publish Mission</span></button>
                 </div>
             </form>
         </div>
@@ -3399,6 +3532,221 @@ body.dark-mode #stemIcInput:focus, body.dark-mode #stemPinInput:focus {
                 input.dispatchEvent(new Event('change'));
             }
         });
+    })();
+    </script>
+
+    <script>
+    // ═══════════════════════════════════════════════════════════════
+    // THEMED DROPDOWNS + CALENDAR (replaces the browser-default look; native <select>/<input type=date> stay as the source of truth)
+    // ═══════════════════════════════════════════════════════════════
+    (function () {
+        'use strict';
+        var TXT = {
+            en: { months: ['January','February','March','April','May','June','July','August','September','October','November','December'], wd: ['Su','Mo','Tu','We','Th','Fr','Sa'], ph: 'Select date', today: 'Today', clear: 'Clear' },
+            ms: { months: ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'], wd: ['Ah','Is','Se','Ra','Kh','Ju','Sa'], ph: 'Pilih tarikh', today: 'Hari ini', clear: 'Kosongkan' }
+        };
+        var lang = function () { return (window.app && window.app.currentLang === 'ms') ? 'ms' : 'en'; };
+        var selV = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+        var selI = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+        var inV = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        var cur = null, syncs = [];
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        var ymd = function (y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); };
+        var parse = function (v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? { y: +m[1], m: +m[2] - 1, d: +m[3] } : null; };
+        var fmt = function (o) { return o ? pad(o.d) + ' ' + TXT[lang()].months[o.m].slice(0, 3) + ' ' + o.y : ''; };
+        var fire = function (el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+
+        function closeCur() { if (cur) { var c = cur; cur = null; c.close(); } }
+
+        function place(pop, btn, fixedW) {
+            var r = btn.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+            if (fixedW) pop.style.width = fixedW + 'px'; else pop.style.width = Math.max(r.width, 180) + 'px';
+            var ph = pop.offsetHeight, pw = pop.offsetWidth, top = r.bottom + 6, up = false;
+            if (top + ph > vh - 8) {
+                if (r.top - 6 - ph > 8) { top = r.top - 6 - ph; up = true; }
+                else { top = Math.max(8, vh - 8 - ph); }
+            }
+            pop.style.top = top + 'px';
+            pop.style.left = Math.min(Math.max(8, r.left), Math.max(8, vw - pw - 8)) + 'px';
+            pop.classList.toggle('up', up);
+        }
+
+        function show(pop, btn, fixedW, onKey) {
+            closeCur();
+            document.body.appendChild(pop);
+            var acc = getComputedStyle(btn).getPropertyValue('--dd-accent').trim();
+            if (acc) pop.style.setProperty('--dd-accent', acc);
+            place(pop, btn, fixedW);
+            requestAnimationFrame(function () { pop.classList.add('show'); });
+            btn.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+            var rep = function (e) {
+                if (e && e.target && e.target.nodeType === 1 && pop.contains(e.target)) return;
+                var r = btn.getBoundingClientRect();
+                if (r.bottom < 0 || r.top > window.innerHeight) return closeCur();
+                place(pop, btn, fixedW);
+            };
+            var onDoc = function (e) { if (!pop.contains(e.target) && !btn.contains(e.target)) closeCur(); };
+            var onK = function (e) { if (e.key === 'Escape') { e.preventDefault(); closeCur(); btn.focus(); } else if (onKey) onKey(e); };
+            window.addEventListener('scroll', rep, true); window.addEventListener('resize', rep);
+            document.addEventListener('mousedown', onDoc, true); document.addEventListener('touchstart', onDoc, true);
+            document.addEventListener('keydown', onK, true);
+            pop.addEventListener('mousedown', function (e) { e.preventDefault(); });
+            cur = { close: function () {
+                window.removeEventListener('scroll', rep, true); window.removeEventListener('resize', rep);
+                document.removeEventListener('mousedown', onDoc, true); document.removeEventListener('touchstart', onDoc, true);
+                document.removeEventListener('keydown', onK, true);
+                btn.classList.remove('open'); btn.setAttribute('aria-expanded', 'false');
+                pop.classList.remove('show'); setTimeout(function () { pop.remove(); }, 160);
+            } };
+        }
+
+        // ───────── SELECT ─────────
+        function enhanceSelect(sel) {
+            if (sel.__dd) return; sel.__dd = true;
+            var pl = getComputedStyle(sel).paddingLeft;
+            var wrap = document.createElement('div'); wrap.className = 'dd-wrap';
+            sel.parentNode.insertBefore(wrap, sel);
+            var btn = document.createElement('button'); btn.type = 'button';
+            btn.className = 'dd-trigger ' + sel.className;
+            btn.style.paddingLeft = pl; btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+            btn.innerHTML = '<span class="dd-label"></span><i class="fas fa-chevron-down dd-caret"></i>';
+            wrap.appendChild(btn); wrap.appendChild(sel);
+            sel.classList.add('dd-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+            var label = btn.firstChild;
+            function sync() {
+                var o = sel.options[selI.get.call(sel)];
+                label.textContent = o ? o.textContent.trim() : '—';
+                label.classList.toggle('is-ph', !o || o.value === '');
+                btn.disabled = sel.disabled;
+            }
+            Object.defineProperty(sel, 'value', { configurable: true, get: function () { return selV.get.call(this); }, set: function (v) { selV.set.call(this, v); sync(); } });
+            Object.defineProperty(sel, 'selectedIndex', { configurable: true, get: function () { return selI.get.call(this); }, set: function (v) { selI.set.call(this, v); sync(); } });
+            sel.addEventListener('change', sync);
+            sel.addEventListener('focus', function () { btn.focus(); });
+            if (sel.form) sel.form.addEventListener('reset', function () { setTimeout(sync, 0); });
+            new MutationObserver(sync).observe(sel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'selected', 'label'] });
+            syncs.push({ el: sel, fn: sync }); sync();
+
+            function open() {
+                var pop = document.createElement('div'); pop.className = 'dd-pop'; pop.setAttribute('role', 'listbox');
+                var hl = selI.get.call(sel), nodes = [];
+                Array.prototype.forEach.call(sel.options, function (o, i) {
+                    if (o.hidden) return;
+                    var d = document.createElement('div');
+                    d.className = 'dd-opt' + (i === selI.get.call(sel) ? ' sel' : '') + (o.disabled ? ' dis' : '') + (o.value === '' ? ' ph' : '');
+                    d.dataset.i = i; d.setAttribute('role', 'option');
+                    d.innerHTML = '<span></span><i class="fas fa-check dd-check"></i>';
+                    d.firstChild.textContent = o.textContent.trim();
+                    pop.appendChild(d); nodes.push(d);
+                });
+                var mark = function () { nodes.forEach(function (n) { n.classList.toggle('hl', +n.dataset.i === hl); }); var h = nodes.filter(function (n) { return +n.dataset.i === hl; })[0]; if (h) h.scrollIntoView({ block: 'nearest' }); };
+                var choose = function (i) {
+                    if (sel.options[i] && sel.options[i].disabled) return;
+                    selI.set.call(sel, i); sync(); closeCur(); btn.focus(); fire(sel);
+                };
+                pop.addEventListener('click', function (e) { var t = e.target.closest('.dd-opt'); if (t) choose(+t.dataset.i); });
+                show(pop, btn, 0, function (e) {
+                    var idx = nodes.map(function (n) { return +n.dataset.i; }), p = idx.indexOf(hl);
+                    if (e.key === 'ArrowDown') { e.preventDefault(); hl = idx[Math.min(idx.length - 1, p + 1)]; mark(); }
+                    else if (e.key === 'ArrowUp') { e.preventDefault(); hl = idx[Math.max(0, p - 1)]; mark(); }
+                    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(hl); }
+                    else if (e.key === 'Tab') closeCur();
+                });
+                mark();
+                var s = pop.querySelector('.sel'); if (s) s.scrollIntoView({ block: 'center' });
+            }
+            btn.addEventListener('click', function () { (cur && btn.classList.contains('open')) ? closeCur() : open(); });
+            btn.addEventListener('keydown', function (e) { if (!btn.classList.contains('open') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); open(); } });
+        }
+
+        // ───────── DATE ─────────
+        function enhanceDate(inp) {
+            if (inp.__dd) return; inp.__dd = true;
+            var wrap = document.createElement('div'); wrap.className = 'dd-wrap';
+            inp.parentNode.insertBefore(wrap, inp);
+            var btn = document.createElement('button'); btn.type = 'button';
+            btn.className = 'dd-trigger ' + inp.className; btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
+            btn.innerHTML = '<i class="fas fa-calendar-alt dd-ico"></i><span class="dd-label"></span><i class="fas fa-chevron-down dd-caret"></i>';
+            wrap.appendChild(btn); wrap.appendChild(inp);
+            inp.classList.add('dd-native'); inp.tabIndex = -1; inp.setAttribute('aria-hidden', 'true');
+            var label = btn.children[1];
+            function sync() {
+                var o = parse(inp.value);
+                label.textContent = o ? fmt(o) : TXT[lang()].ph;
+                label.classList.toggle('is-ph', !o); btn.disabled = inp.disabled;
+            }
+            Object.defineProperty(inp, 'value', { configurable: true, get: function () { return inV.get.call(this); }, set: function (v) { inV.set.call(this, v); sync(); } });
+            inp.addEventListener('change', sync); inp.addEventListener('input', sync);
+            inp.addEventListener('focus', function () { btn.focus(); });
+            if (inp.form) inp.form.addEventListener('reset', function () { setTimeout(sync, 0); });
+            syncs.push({ el: inp, fn: sync }); sync();
+
+            function open() {
+                var sel = parse(inp.value), now = new Date();
+                var today = { y: now.getFullYear(), m: now.getMonth(), d: now.getDate() };
+                var view = { y: (sel || today).y, m: (sel || today).m }, mode = 'days';
+                var pop = document.createElement('div'); pop.className = 'dd-pop dd-cal';
+                var inRange = function (s) { return (!inp.min || s >= inp.min) && (!inp.max || s <= inp.max); };
+                function render() {
+                    var T = TXT[lang()], h = '', title = '', prev = 'prev', next = 'next';
+                    if (mode === 'days') title = T.months[view.m] + ' ' + view.y;
+                    else if (mode === 'months') title = String(view.y);
+                    else { var y0 = Math.floor(view.y / 12) * 12; title = y0 + ' – ' + (y0 + 11); }
+                    h += '<div class="dd-cal-head"><button type="button" class="dd-cal-nav" data-a="prev"><i class="fas fa-chevron-left"></i></button><button type="button" class="dd-cal-title" data-a="title">' + title + '</button><button type="button" class="dd-cal-nav" data-a="next"><i class="fas fa-chevron-right"></i></button></div>';
+                    if (mode === 'days') {
+                        h += '<div class="dd-cal-grid">' + T.wd.map(function (w) { return '<div class="dd-wd">' + w + '</div>'; }).join('');
+                        var first = new Date(view.y, view.m, 1).getDay(), dim = new Date(view.y, view.m + 1, 0).getDate(), pdim = new Date(view.y, view.m, 0).getDate();
+                        for (var i = 0; i < 42; i++) {
+                            var dn = i - first + 1, yy = view.y, mm = view.m, out = false;
+                            if (dn < 1) { dn = pdim + dn; mm--; out = true; } else if (dn > dim) { dn = dn - dim; mm++; out = true; }
+                            if (mm < 0) { mm = 11; yy--; } if (mm > 11) { mm = 0; yy++; }
+                            var s = ymd(yy, mm, dn);
+                            var cls = 'dd-day' + (out ? ' out' : '') + (sel && s === ymd(sel.y, sel.m, sel.d) ? ' sel' : '') + (s === ymd(today.y, today.m, today.d) ? ' today' : '') + (inRange(s) ? '' : ' dis');
+                            h += '<button type="button" class="' + cls + '" data-a="pick" data-v="' + s + '">' + dn + '</button>';
+                        }
+                        h += '</div><div class="dd-cal-foot"><button type="button" data-a="today">' + T.today + '</button>' + (inp.required ? '<span></span>' : '<button type="button" data-a="clear">' + T.clear + '</button>') + '</div>';
+                    } else if (mode === 'months') {
+                        h += '<div class="dd-cal-grid big">' + T.months.map(function (n, i) { return '<button type="button" class="dd-day' + (sel && sel.y === view.y && sel.m === i ? ' sel' : '') + '" data-a="month" data-v="' + i + '">' + n.slice(0, 3) + '</button>'; }).join('') + '</div>';
+                    } else {
+                        var y1 = Math.floor(view.y / 12) * 12, g = '';
+                        for (var k = 0; k < 12; k++) { var yr = y1 + k; g += '<button type="button" class="dd-day' + (sel && sel.y === yr ? ' sel' : '') + (yr === today.y ? ' today' : '') + '" data-a="year" data-v="' + yr + '">' + yr + '</button>'; }
+                        h += '<div class="dd-cal-grid big">' + g + '</div>';
+                    }
+                    pop.innerHTML = h;
+                }
+                pop.addEventListener('click', function (e) {
+                    var t = e.target.closest('[data-a]'); if (!t) return;
+                    var a = t.dataset.a, v = t.dataset.v;
+                    if (a === 'prev' || a === 'next') {
+                        var s = a === 'next' ? 1 : -1;
+                        if (mode === 'days') { view.m += s; if (view.m < 0) { view.m = 11; view.y--; } if (view.m > 11) { view.m = 0; view.y++; } }
+                        else if (mode === 'months') view.y += s; else view.y += 12 * s;
+                        render();
+                    } else if (a === 'title') { mode = mode === 'days' ? 'months' : 'years'; render(); }
+                    else if (a === 'month') { view.m = +v; mode = 'days'; render(); }
+                    else if (a === 'year') { view.y = +v; mode = 'months'; render(); }
+                    else if (a === 'today') { inV.set.call(inp, ymd(today.y, today.m, today.d)); sync(); closeCur(); btn.focus(); fire(inp); }
+                    else if (a === 'clear') { inV.set.call(inp, ''); sync(); closeCur(); btn.focus(); fire(inp); }
+                    else if (a === 'pick') { inV.set.call(inp, v); sync(); closeCur(); btn.focus(); fire(inp); }
+                });
+                render(); show(pop, btn, 312, null);
+            }
+            btn.addEventListener('click', function () { (cur && btn.classList.contains('open')) ? closeCur() : open(); });
+            btn.addEventListener('keydown', function (e) { if (!btn.classList.contains('open') && (e.key === 'ArrowDown' || e.key === 'Enter')) { e.preventDefault(); open(); } });
+        }
+
+        var SEL_Q = 'select.input-premium, .form-group select, .filter-box select';
+        var DATE_Q = 'input[type="date"].input-premium, .form-group input[type="date"]';
+        function scan(root) {
+            root = root && root.querySelectorAll ? root : document;
+            root.querySelectorAll(SEL_Q).forEach(enhanceSelect);
+            root.querySelectorAll(DATE_Q).forEach(enhanceDate);
+        }
+        window.__ddRefresh = function () { syncs = syncs.filter(function (s) { return s.el.isConnected; }); syncs.forEach(function (s) { s.fn(); }); };
+        scan(document);
+        document.addEventListener('DOMContentLoaded', function () { scan(document); });
+        var t = null;
+        new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { scan(document); }, 60); }).observe(document.body, { childList: true, subtree: true });
     })();
     </script>
 
@@ -5019,6 +5367,7 @@ _renderAdminPage(page) {
                     if (_r && _t) _t.textContent = _r.title;
                 }
             } catch (e) {}
+            if (window.__ddRefresh) window.__ddRefresh();
             // Update severity filter dropdown options
             const severityFilter = document.getElementById('severityFilter');
             if (severityFilter) {
@@ -5724,23 +6073,7 @@ showCloudResults(student, assessments) {
     
         document.getElementById('counselorNotes').innerHTML = this.getNotes(latest);
     
-        let timelineHtml = '';
-    assessments.forEach((a, idx) => {
-        const sev = this.getSeverityBadge(a.severity || 'normal');
-        const isLatest = idx === 0;
-        timelineHtml += `
-            <div class="timeline-item" onclick="app.viewPastAssessment(${idx})" style="cursor:pointer; transition:all 0.2s; border-radius:8px; padding:12px; ${isLatest ? 'background:var(--healing-teal); color:white;' : 'background:var(--card-bg);'}">
-                <div class="timeline-date" style="${isLatest ? 'color:rgba(255,255,255,0.9);' : ''}">${this.formatDate(a.date)}</div>
-                <div class="timeline-content">
-                    <h5 style="display:flex; justify-content:space-between; align-items:center;">
-                        ${this.t('label_assessment')} #${assessments.length - idx} — ${this.t('label_score')}: ${a.overallScore ? a.overallScore.toFixed(1) : '-'}/10
-                        ${isLatest ? '<span style="font-size:0.7rem; background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:12px;">' + this.t('label_current') + '</span>' : '<span style="font-size:0.7rem; background:var(--healing-teal); color:white; padding:2px 8px; border-radius:12px;">' + this.t('label_view') + '</span>'}
-                    </h5>
-                    <p>${sev} • ${a.status === 'resolved' ? '<i class="fas fa-check-circle" style="color:var(--success)"></i> ' + this.t('status_resolved_label') : '<i class="fas fa-clock" style="color:var(--warning)"></i> ' + this.t('status_active_monitoring')}</p>
-                </div>
-            </div>
-        `;
-    });
+        const timelineHtml = assessments.map((a, idx) => this._historyItemHtml(a, idx, assessments.length)).join('');
     document.getElementById('assessmentTimeline').innerHTML = timelineHtml;
     this.renderCareerPredictions(latest.domains, 'careerMatchesList');
     
@@ -5857,24 +6190,8 @@ showCloudResults(student, assessments) {
                         document.getElementById('counselorNotes').innerHTML = this.getNotes(latest);
             
                         // Timeline
-            let timelineHtml = '';
-            assessments.forEach((a, idx) => {
-                const sev = this.getSeverityBadge(a.severity);
-                const isLatest = idx === 0;
-                timelineHtml += `
-                    <div class="timeline-item" onclick="app.viewPastAssessment(${idx})" style="cursor:pointer; transition:all 0.2s; border-radius:8px; padding:12px; ${isLatest ? 'background:var(--healing-teal); color:white;' : 'background:var(--card-bg);'}">
-                        <div class="timeline-date" style="${isLatest ? 'color:rgba(255,255,255,0.9);' : ''}">${this.formatDate(a.date)}</div>
-                        <div class="timeline-content">
-                            <h5 style="display:flex; justify-content:space-between; align-items:center;">
-                                ${this.t('label_assessment')} #${assessments.length - idx} — ${this.t('label_score')}: ${a.overallScore.toFixed(1)}/10
-                                ${isLatest ? '<span style="font-size:0.7rem; background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:12px;">' + this.t('label_current') + '</span>' : '<span style="font-size:0.7rem; background:var(--healing-teal); color:white; padding:2px 8px; border-radius:12px;">' + this.t('label_view') + '</span>'}
-                            </h5>
-                            <p>${sev} • ${a.status === 'resolved' ? '<i class="fas fa-check-circle" style="color:var(--success)"></i> ' + this.t('status_resolved_label') : '<i class="fas fa-clock" style="color:var(--warning)"></i> ' + this.t('status_active_monitoring')}</p>
-                        </div>
-                    </div>
-                `;
-            });
-            document.getElementById('assessmentTimeline').innerHTML = timelineHtml;
+            const timelineHtml = assessments.map((a, idx) => this._historyItemHtml(a, idx, assessments.length)).join('');
+    document.getElementById('assessmentTimeline').innerHTML = timelineHtml;
             this.renderCareerPredictions(latest.domains, 'careerMatchesList');
             
                this.currentResultStudent = student;
@@ -6153,6 +6470,23 @@ showCloudResults(student, assessments) {
             this.calculateLivePreview();
         },
 
+        _historyItemHtml(a, idx, total) {
+            const isLatest = idx === 0;
+            const score = Number(a.overallScore) || 0;
+            const pct = Math.max(0, Math.min(100, score * 10));
+            const sevKey = ['normal', 'mild', 'moderate', 'severe'].includes(a.severity) ? a.severity : 'normal';
+            const ring = { normal: '#10b981', mild: '#f59e0b', moderate: '#f97316', severe: '#ef4444' }[sevKey];
+            const resolved = a.status === 'resolved';
+            return `<div class="timeline-item hist-item${isLatest ? ' is-active is-latest' : ''}" role="button" tabindex="0" onclick="app.viewPastAssessment(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();app.viewPastAssessment(${idx});}">
+                <div class="hist-score" style="--p:${pct};--ring:${ring};"><b>${score ? score.toFixed(1) : '-'}</b><small>/10</small></div>
+                <div class="hist-main">
+                    <div class="hist-title">${this.t('label_assessment')} #${total - idx}${isLatest ? ' <span class="hist-tag cur">' + this.t('label_current') + '</span>' : ''}</div>
+                    <div class="hist-date"><i class="far fa-calendar-alt"></i>${this.formatDate(a.date)}</div>
+                    <div class="hist-meta">${this.getSeverityBadge(sevKey)}<span class="hist-status ${resolved ? 'ok' : 'wait'}"><i class="fas ${resolved ? 'fa-check-circle' : 'fa-clock'}"></i> ${resolved ? this.t('status_resolved_label') : this.t('status_active_monitoring')}</span></div>
+                </div>
+                <div class="hist-go"><span class="hist-view">${this.t('label_view')}</span><i class="fas fa-chevron-right"></i></div>
+            </div>`;
+        },
         getSeverityBadge(sev) {
             const map = { 
                 normal: ['sev-normal', this.t('filter_normal')], 
@@ -6715,23 +7049,7 @@ refreshResultsView() {
             this.renderCareerPredictions(latest.domains, 'careerMatchesList');
 
             // Re-render timeline (domain names in timeline if any)
-            let timelineHtml = '';
-            if (assessments) {
-                assessments.forEach((a, idx) => {
-                    const sev = this.getSeverityBadge(a.severity);
-                    const isLatest = idx === 0;
-                    timelineHtml += `<div class="timeline-item" onclick="app.viewPastAssessment(${idx})" style="cursor:pointer; transition:all 0.2s; border-radius:8px; padding:12px; ${isLatest ? 'background:var(--healing-teal); color:white;' : 'background:var(--card-bg);'}">
-                        <div class="timeline-date" style="${isLatest ? 'color:rgba(255,255,255,0.9);' : ''}">${this.formatDate(a.date)}</div>
-                        <div class="timeline-content">
-                            <h5 style="display:flex; justify-content:space-between; align-items:center;">
-                                ${this.t('label_assessment')} #${assessments.length - idx} — ${this.t('label_score')}: ${a.overallScore ? a.overallScore.toFixed(1) : '-'}/10
-                                ${isLatest ? '<span style="font-size:0.7rem; background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:12px;">' + this.t('label_current') + '</span>' : '<span style="font-size:0.7rem; background:var(--healing-teal); color:white; padding:2px 8px; border-radius:12px;">' + this.t('label_view') + '</span>'}
-                            </h5>
-                            <p>${sev} • ${a.status === 'resolved' ? '<i class="fas fa-check-circle" style="color:var(--success)"></i> ' + this.t('status_resolved_label') : '<i class="fas fa-clock" style="color:var(--warning)"></i> ' + this.t('status_active_monitoring')}</p>
-                        </div>
-                    </div>`;
-                });
-            }
+            const timelineHtml = (assessments || []).map((a, idx) => this._historyItemHtml(a, idx, assessments.length)).join('');
             const timelineEl = document.getElementById('assessmentTimeline');
             if (timelineEl) timelineEl.innerHTML = timelineHtml;
         },
@@ -6840,19 +7158,7 @@ refreshResultsView() {
     
     // Highlight selected timeline item
     const items = document.querySelectorAll('.timeline-item');
-    items.forEach((item, i) => {
-        if (i === index) {
-            item.style.background = 'var(--healing-teal)';
-            item.style.color = 'white';
-            const dateEl = item.querySelector('.timeline-date');
-            if (dateEl) dateEl.style.color = 'rgba(255,255,255,0.9)';
-        } else {
-            item.style.background = 'var(--card-bg)';
-            item.style.color = 'var(--text-primary)';
-            const dateEl = item.querySelector('.timeline-date');
-            if (dateEl) dateEl.style.color = '';
-        }
-    });
+    items.forEach((item, i) => item.classList.toggle('is-active', i === index));
     
     this.currentResultAssessment = selected;
     
@@ -8384,7 +8690,7 @@ refreshResultsView() {
                 const domCols = [];
                 st.sets.forEach(g => g.items.forEach(it => domCols.push({ key: it.key, max: it.max, set: g.set })));
                 st.sets.forEach(g => g.items.forEach(it => cols.push([it.name + (g.set === 'age10' ? ' (/' + it.max + ')' : ''), 15])));
-                cols.push([this._rt('col_counselor'), 18], [this._rt('col_notes') + ' (EN)', 55], [this._rt('col_notes') + ' (MS)', 45], [this._rt('col_notes') + ' (TA)', 45]);
+                cols.push([this._rt('col_counselor'), 18], [this._rt('col_notes') + ' (EN)', 55], [this._rt('col_notes') + ' (MS)', 45]);
                 ws.columns = cols.map(([h, w]) => ({ header: h, width: w }));
                 ws.getRow(1).height = 34;
                 ws.getRow(1).eachCell(head);
@@ -8395,12 +8701,12 @@ refreshResultsView() {
                     const vals = [i + 1, xlDate(a.date), s ? s.name : this._rt('unknown'), s ? String(s.icNumber || '') : '', s ? s.class : '', s && s.age != null ? s.age : '',
                         Number(a.overallScore) || 0, this._sevLabel(SEV[a.severity] ? a.severity : 'normal'), a.status === 'resolved' ? this._rt('resolved') : this._rt('active')];
                     domCols.forEach(dc => { const v = this._domValue(a, dc.key); vals.push(isNaN(v) ? '' : v); });
-                    vals.push(a.counselorName || '', noteOf(a, 'en'), noteOf(a, 'ms'), noteOf(a, 'ta'));
+                    vals.push(a.counselorName || '', noteOf(a, 'en'), noteOf(a, 'ms'));
                     const row = ws.addRow(vals);
                     row.height = 22;
                     row.eachCell({ includeEmpty: true }, (cell, c) => {
                         cell.border = border;
-                        cell.alignment = { vertical: 'middle', horizontal: (c === 3 || c >= cols.length - 3) ? 'left' : 'center', wrapText: c >= cols.length - 2 };
+                        cell.alignment = { vertical: 'middle', horizontal: (c === 3 || c >= cols.length - 2) ? 'left' : 'center', wrapText: c >= cols.length - 1 };
                         if (i % 2) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
                     });
                     row.getCell(2).numFmt = 'dd/mm/yyyy';
@@ -8464,19 +8770,90 @@ refreshResultsView() {
                 this.showToast(this._rt('toast_xl_fail'), 'error');
             }
         },
-                               exportStudents() {
-            const data = this.students.map(s => ({
-                'Student Name': s.name,
-                'MyKid Number': s.icNumber,
-                'Class': s.class,
-                'Age': s.age ?? '',
-                'Parent Name': s.parentName || '',
-                'Parent Phone': s.parentPhone || ''
-            }));
-            this.downloadCSV(`MANASU_Lab_Students_${new Date().toISOString().split('T')[0]}.csv`, data, ['MyKid Number', 'Class']);
-            this.showToast(this.t('toast_students_exported'), 'success');
+                               async exportStudents() {
+            const list = [...this.students].sort((x, y) => String(x.class || '').localeCompare(String(y.class || ''), undefined, { numeric: true }) || String(x.name || '').localeCompare(String(y.name || '')));
+            if (!list.length) { this.showToast(this.t('toast_no_data_export'), 'error'); return; }
+            const dateStr = new Date().toISOString().split('T')[0];
+            const H = {
+                no: this.tm('No.', 'Bil.'), name: this.tm('Student Name', 'Nama Murid'), ic: this.tm('MyKid Number', 'Nombor MyKid'), cls: this.tm('Class', 'Kelas'),
+                age: this.tm('Age', 'Umur'), pn: this.tm('Parent Name', 'Nama Ibu Bapa'), pp: this.tm('Parent Phone', 'Telefon Ibu Bapa')
+            };
+            const csvFallback = () => {
+                const data = list.map(s => ({ [H.name]: s.name, [H.ic]: s.icNumber, [H.cls]: s.class, [H.age]: s.age ?? '', [H.pn]: s.parentName || '', [H.pp]: s.parentPhone || '' }));
+                this.downloadCSV(`MANASU_Lab_Students_${dateStr}.csv`, data, [H.ic, H.cls, H.pp]);
+                this.showToast(this.t('toast_students_exported'), 'success');
+            };
+            try {
+                if (typeof ExcelJS === 'undefined') await this._loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
+            } catch (e) { csvFallback(); return; }
+            try {
+                const TEAL = 'FF0D9488', LINE = { style: 'thin', color: { argb: 'FFE2E8F0' } };
+                const border = { top: LINE, left: LINE, bottom: LINE, right: LINE };
+                const fill = (argb) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+                const wb = new ExcelJS.Workbook();
+                wb.creator = 'MANASU Lab'; wb.created = new Date();
+                const ws = wb.addWorksheet(this.tm('Students', 'Murid'), { views: [{ state: 'frozen', ySplit: 4, showGridLines: false }] });
+                const cols = [[H.no, 7], [H.name, 34], [H.ic, 18], [H.cls, 12], [H.age, 8], [H.pn, 30], [H.pp, 18]];
+                ws.columns = cols.map(([h, w]) => ({ width: w }));
+                ws.mergeCells(1, 1, 1, cols.length);
+                const t1 = ws.getCell(1, 1);
+                t1.value = this.tm('MANASU Lab — Student List', 'MANASU Lab — Senarai Murid');
+                t1.font = { bold: true, size: 17, color: { argb: 'FFFFFFFF' } }; t1.fill = fill(TEAL);
+                t1.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }; ws.getRow(1).height = 34;
+                ws.mergeCells(2, 1, 2, cols.length);
+                const t2 = ws.getCell(2, 1);
+                t2.value = 'SJKT Telok Panglima Garang  •  ' + this.tm('Total students: ', 'Jumlah murid: ') + list.length + '  •  ' + new Date().toLocaleDateString('en-GB');
+                t2.font = { italic: true, color: { argb: 'FF64748B' } }; t2.alignment = { vertical: 'middle', indent: 1 }; ws.getRow(2).height = 22;
+                const hr = ws.getRow(4); hr.height = 30;
+                cols.forEach(([h], i) => {
+                    const c = hr.getCell(i + 1); c.value = h;
+                    c.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 }; c.fill = fill('FF0F766E'); c.border = border;
+                    c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+                });
+                list.forEach((s, i) => {
+                    const row = ws.getRow(5 + i); row.height = 22;
+                    const ageNum = s.age !== undefined && s.age !== null && s.age !== '' && !isNaN(Number(s.age)) ? Number(s.age) : '';
+                    const vals = [i + 1, s.name || '', String(s.icNumber || ''), String(s.class || ''), ageNum, s.parentName || '', String(s.parentPhone || '')];
+                    vals.forEach((v, k) => {
+                        const c = row.getCell(k + 1); c.value = v; c.border = border;
+                        c.alignment = { vertical: 'middle', horizontal: (k === 1 || k === 5) ? 'left' : 'center', indent: (k === 1 || k === 5) ? 1 : 0 };
+                        if (i % 2) c.fill = fill('FFF8FAFC');
+                    });
+                    row.getCell(3).numFmt = '@'; row.getCell(4).numFmt = '@'; row.getCell(7).numFmt = '@';
+                    row.getCell(2).font = { bold: true, color: { argb: 'FF0F172A' } };
+                });
+                ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4 + list.length, column: cols.length } };
+                ws.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '4:4' };
+                // Sheet 2: students per class
+                const byClass = new Map();
+                list.forEach(s => { const k = String(s.class || '-'); byClass.set(k, (byClass.get(k) || 0) + 1); });
+                const w2 = wb.addWorksheet(this.tm('By Class', 'Mengikut Kelas'), { views: [{ showGridLines: false }] });
+                w2.columns = [{ width: 18 }, { width: 18 }];
+                [this.tm('Class', 'Kelas'), this.tm('Students', 'Murid')].forEach((h, i) => {
+                    const c = w2.getCell(1, i + 1); c.value = h; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill('FF0F766E'); c.border = border; c.alignment = { horizontal: 'center', vertical: 'middle' };
+                });
+                [...byClass.entries()].sort((x, y) => x[0].localeCompare(y[0], undefined, { numeric: true })).forEach(([k, n], i) => {
+                    const r = w2.getRow(2 + i); r.getCell(1).value = k; r.getCell(2).value = n;
+                    [1, 2].forEach(c => { r.getCell(c).border = border; r.getCell(c).alignment = { horizontal: 'center' }; if (i % 2) r.getCell(c).fill = fill('FFF8FAFC'); });
+                    r.getCell(1).numFmt = '@';
+                });
+                const tr = w2.getRow(2 + byClass.size);
+                tr.getCell(1).value = this.tm('Total', 'Jumlah'); tr.getCell(2).value = list.length;
+                [1, 2].forEach(c => { tr.getCell(c).font = { bold: true }; tr.getCell(c).border = border; tr.getCell(c).fill = fill('FFCCFBF1'); tr.getCell(c).alignment = { horizontal: 'center' }; });
+                const buf = await wb.xlsx.writeBuffer();
+                const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url; link.download = `MANASU_Lab_Students_${dateStr}.xlsx`;
+                document.body.appendChild(link); link.click(); link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+                this.showToast(this.t('toast_students_exported'), 'success');
+            } catch (e) {
+                console.error('Students Excel export failed', e);
+                csvFallback();
+            }
         },
-                        generateQR() {
+        generateQR() {
             try {
                 const studentId = document.getElementById('qrStudentId').value;
                 if (!studentId) { 
@@ -8777,6 +9154,7 @@ refreshResultsView() {
             const saved = localStorage.getItem('manasu_darkMode');
             if (saved === 'true') {
                 document.body.classList.add('dark-mode');
+                document.documentElement.classList.add('dark-mode');
                 this.updateDarkModeIcons(true);
             }
         },
@@ -8785,6 +9163,7 @@ refreshResultsView() {
             const root = document.documentElement;
             const apply = () => {
                 const isDark = document.body.classList.toggle('dark-mode');
+                document.documentElement.classList.toggle('dark-mode', isDark);
                 localStorage.setItem('manasu_darkMode', isDark);
                 this.updateDarkModeIcons(isDark);
             };
