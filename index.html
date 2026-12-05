@@ -2643,6 +2643,10 @@ button, .btn, .btn-table, a, select, input { touch-action: manipulation; }
     .admin-page.active .admin-stat-card, .admin-page.active > .glass-card, .admin-page.active > .data-table-container, .admin-page.active > .toolbar { animation: none; }
 }
 
+
+/* Modal children must never transition `visibility` (from `transition: all`): it kept inputs/buttons hidden for the first frames on phones */
+.modal-overlay, .modal-overlay * { transition-property: background-color, border-color, box-shadow, color, opacity, transform, filter, fill, stroke, width, height, max-height, outline-color !important; }
+.modal-overlay { transition-property: background-color, visibility !important; }
 </style>
 <base target="_blank">
 <base target="_blank">
