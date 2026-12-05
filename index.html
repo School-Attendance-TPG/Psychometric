@@ -2595,11 +2595,14 @@ body.dark-mode .toolbar .filter-box .dd-trigger { background: rgba(30,41,59,0.85
 /* 2 · Flash-free modal engine: overlay fades, modal gets a one-shot spring (no transition from a hidden state) */
 * { -webkit-tap-highlight-color: transparent; }
 button, .btn, .btn-table, a, select, input { touch-action: manipulation; }
-.modal-overlay { background: rgba(15,23,42,0.45); transition: visibility 0s 0.22s, opacity 0.22s ease; }
-.modal-overlay.show { transition: visibility 0s 0s, opacity 0.22s ease; }
-.modal, .modal-overlay.show .modal { opacity: 1; transform: none; -webkit-transform: none; transition: none; will-change: auto; backface-visibility: visible; }
-.modal-overlay.show .modal { animation: modalSpring 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.12) backwards; }
-@keyframes modalSpring { 0% { opacity: 0; transform: translateY(24px) scale(0.95); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+/* The overlay only fades its dim colour; the modal animates on its own, so the two opacities never multiply
+   (that multiplication made the page dim first and the modal appear late = the "bling"). */
+.modal-overlay { opacity: 1; background: rgba(15,23,42,0); transition: background-color 0.25s ease, visibility 0s 0.22s; }
+.modal-overlay.show { opacity: 1; background: rgba(15,23,42,0.48); transition: background-color 0.25s ease, visibility 0s 0s; }
+.modal { opacity: 1; transform: none; -webkit-transform: none; transition: none; will-change: auto; backface-visibility: visible; animation: modalOut 0.2s ease both; }
+.modal-overlay.show .modal { opacity: 1; transform: none; -webkit-transform: none; animation: modalSpring 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.12) both; }
+@keyframes modalSpring { 0% { opacity: 0; transform: translateY(20px) scale(0.96); } 40% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes modalOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(10px) scale(0.97); } }
 /* touch screens have no real hover: never show sticky hover states that flash on tap */
 @media (hover: none) {
     .btn:hover, .btn-primary:hover, .btn-gold:hover, .btn-teal:hover, .btn-purple:hover { transform: none; }
