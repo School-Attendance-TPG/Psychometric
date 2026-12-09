@@ -1,0 +1,11 @@
+{
+  // Merge these keys into your existing wrangler config (keep your own "name" and assets "directory").
+  "name": "manasulab",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",          // ← the folder that contains index.html, sw.js, manifest.json, icons…
+    "binding": "ASSETS",              // the Worker calls env.ASSETS.fetch()
+    "run_worker_first": true          // REQUIRED: otherwise static files are served directly and get no security headers
+  }
+}
